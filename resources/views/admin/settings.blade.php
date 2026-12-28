@@ -58,7 +58,7 @@
         <div>
             <div class="box">
                 <h2>Logo</h2>
-                <img class="preview" id="pv-logo" src="{{ site_image('logo', 'ntk-logo.png') }}" alt="" style="background:#fff;padding:8px">
+                <img class="preview" id="pv-logo" src="{{ site_image('logo', 'ntk-emblem.png') }}" alt="" style="background:#fff;padding:8px">
                 <input type="file" name="logo" accept="image/*" data-preview="pv-logo">
                 @if(!empty($s['logo']))<label class="check" style="font-weight:400;margin-top:6px"><input type="checkbox" name="remove_logo" value="1"> Go back to the bundled logo</label>@endif
                 @error('logo')<div class="error">{{ $message }}</div>@enderror

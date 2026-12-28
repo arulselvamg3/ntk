@@ -11,7 +11,8 @@
 <form class="box" method="post" action="{{ route('admin.login') }}">
     @csrf
     <div style="text-align:center;margin-bottom:18px">
-        <span class="brand-logo"><img src="{{ site_image('logo', 'ntk-logo.png') }}" alt="{{ $site['site_name'] ?? 'Naam Tamilar Katchi' }}"></span>
+        <span class="brand-logo"><img src="{{ site_image('logo', 'ntk-emblem.png') }}" alt=""></span>
+        <div class="login-party">{{ $site['site_name_ta'] ?? 'நாம் தமிழர் கட்சி' }}</div>
         <h2 style="margin:10px 0 0">NTK Content Manager</h2>
         <div style="color:var(--muted)">Sign in to manage the website</div>
     </div>

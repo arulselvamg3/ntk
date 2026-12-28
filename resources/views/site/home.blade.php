@@ -190,7 +190,7 @@
 <section class="section dark">
     <div class="container voice">
         <div class="portrait" data-reveal="zoom">
-            @if($leader->photo_url)<img src="{{ $leader->photo_url }}" alt="{{ $leader->tr('name') }}">@else<span class="logo-card"><img src="{{ site_image('logo', 'ntk-logo.png') }}" alt=""></span>@endif
+            @if($leader->photo_url)<img src="{{ $leader->photo_url }}" alt="{{ $leader->tr('name') }}">@else<span class="logo-card"><img src="{{ site_image('logo', 'ntk-emblem.png') }}" alt=""></span>@endif
         </div>
         <div data-reveal>
             @icon('quote', 'i q')

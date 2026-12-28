@@ -46,8 +46,8 @@
     <aside class="side" id="side" aria-label="Admin menu">
         <div class="side-head">
             <a class="brand" href="{{ route('admin.dashboard') }}">
-                <span class="brand-logo"><img src="{{ site_image('logo', 'ntk-logo.png') }}" alt="{{ $site['site_name'] ?? 'Naam Tamilar Katchi' }}"></span>
-                <small>Content Manager</small>
+                <span class="brand-logo"><img src="{{ site_image('logo', 'ntk-emblem.png') }}" alt=""></span>
+                <span class="brand-name"><b>{{ $site['site_name_ta'] ?? 'நாம் தமிழர் கட்சி' }}</b><small>Content Manager</small></span>
             </a>
             <button class="side-close" type="button" aria-label="Close menu" data-side-close>@icon('close')</button>
         </div>

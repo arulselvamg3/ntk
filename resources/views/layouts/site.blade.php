@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#110c0d">
     <meta property="og:title" content="@yield('title', site_text('site_name', 'Naam Tamilar Katchi'))">
     <meta property="og:description" content="@yield('description', site_text('tagline', ''))">
-    <meta property="og:image" content="@yield('og_image', site_image('logo', 'ntk-logo.png'))">
+    <meta property="og:image" content="@yield('og_image', site_image('logo', 'ntk-emblem.png'))">
     <link rel="icon" href="{{ site_image('symbol', 'election-symbol.jpg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,7 +22,8 @@
 <header class="header">
     <div class="container">
         <a class="logo" href="{{ route('home') }}" aria-label="{{ site_text('site_name', 'Naam Tamilar Katchi') }}">
-            <img src="{{ site_image('logo', 'ntk-logo.png') }}" alt="{{ site_text('site_name', 'Naam Tamilar Katchi') }}">
+            <span class="logo-mark"><img src="{{ site_image('logo', 'ntk-emblem.png') }}" alt=""></span>
+            <span class="logo-name"><b>{{ site_text('site_name', 'Naam Tamilar Katchi') }}</b><small>{{ site_text('tagline') }}</small></span>
         </a>
         <nav class="nav" id="site-nav" aria-label="{{ __('Main menu') }}">
             <button class="nav-close" aria-label="{{ __('Close menu') }}">@icon('close')</button>
@@ -60,7 +61,7 @@
         </div>
         <div class="cols">
             <div>
-                <a class="flogo" href="{{ route('home') }}"><img src="{{ site_image('logo', 'ntk-logo.png') }}" alt=""></a>
+                <a class="flogo" href="{{ route('home') }}"><span class="logo-mark"><img src="{{ site_image('logo', 'ntk-emblem.png') }}" alt=""></span><b>{{ site_text('site_name', 'Naam Tamilar Katchi') }}</b></a>
                 <p>{{ site_text('about_short') }}</p>
                 @include('partials.socials')
             </div>

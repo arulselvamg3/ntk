@@ -12,7 +12,7 @@
 @if($chief)
 <section class="section dark">
     <div class="container voice">
-        <div class="portrait" data-reveal="zoom">@if($chief->photo_url)<img src="{{ $chief->photo_url }}" alt="{{ $chief->tr('name') }}">@else<span class="logo-card"><img src="{{ site_image('logo', 'ntk-logo.png') }}" alt=""></span>@endif</div>
+        <div class="portrait" data-reveal="zoom">@if($chief->photo_url)<img src="{{ $chief->photo_url }}" alt="{{ $chief->tr('name') }}">@else<span class="logo-card"><img src="{{ site_image('logo', 'ntk-emblem.png') }}" alt=""></span>@endif</div>
         <div data-reveal>
             <span class="eyebrow">{{ $chief->tr('designation') }}</span>
             <h2 style="font-size:clamp(2.2rem,4.6vw,3.6rem);font-weight:800">{{ $chief->tr('name') }}</h2>
