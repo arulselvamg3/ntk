@@ -1,0 +1,248 @@
+/* Naam Tamilar Katchi — site interactions (no dependencies) */
+(() => {
+    const $ = (s, el = document) => el.querySelector(s);
+    const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const lang = document.documentElement.lang || 'ta';
+
+    /* ---------- header turns solid after scrolling past the hero ---------- */
+    const header = $('.header');
+    const onScrollHeader = () => header && header.classList.toggle('solid', scrollY > 40);
+    addEventListener('scroll', onScrollHeader, { passive: true });
+    onScrollHeader();
+
+    /* ---------- mobile drawer ---------- */
+    const nav = $('#site-nav'), scrim = $('.scrim');
+    const setNav = (open) => {
+        nav?.classList.toggle('open', open);
+        scrim?.classList.toggle('open', open);
+        $('.menu-btn')?.setAttribute('aria-expanded', open);
+        document.body.style.overflow = open ? 'hidden' : '';
+    };
+    $('.menu-btn')?.addEventListener('click', () => setNav(true));
+    $('.nav-close')?.addEventListener('click', () => setNav(false));
+    scrim?.addEventListener('click', () => setNav(false));
+
+    /* ---------- bigger text (remembered) ---------- */
+    const sizes = ['', 'text-lg', 'text-xl'];
+    let size = +(localStorage.getItem('ntk-size') || 0);
+    const applySize = () => {
+        document.documentElement.classList.remove('text-lg', 'text-xl');
+        if (sizes[size]) document.documentElement.classList.add(sizes[size]);
+        $$('[data-textsize]').forEach((b) => b.classList.toggle('on', size > 0));
+    };
+    applySize();
+    $$('[data-textsize]').forEach((b) => b.addEventListener('click', () => {
+        size = (size + 1) % sizes.length;
+        localStorage.setItem('ntk-size', size);
+        applySize();
+        dispatchEvent(new Event('resize'));
+    }));
+
+    /* ---------- reveal on scroll ---------- */
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -10% 0px' });
+    $$('[data-reveal]').forEach((el) => io.observe(el));
+
+    /* ---------- count-up numbers ---------- */
+    const counter = new IntersectionObserver((entries) => entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        const el = e.target, end = +el.dataset.count;
+        counter.unobserve(el);
+        if (reduced || !end) { el.textContent = end; return; }
+        const t0 = performance.now(), dur = 1400;
+        const tick = (t) => {
+            const p = Math.min((t - t0) / dur, 1);
+            el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
+            if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+    }));
+    $$('[data-count]').forEach((el) => counter.observe(el));
+
+    /* ---------- full-screen video player ---------- */
+    const modal = $('#video-modal');
+    const openVideo = (id, title) => {
+        if (!modal || !id) return;
+        $('.frame', modal).innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&playsinline=1" title="${title || 'Video'}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+        $('.title', modal).textContent = title || '';
+        modal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        $('.mclose', modal).focus();
+    };
+    const closeVideo = () => {
+        if (!modal?.classList.contains('open')) return;
+        modal.classList.remove('open');
+        document.body.style.overflow = '';
+        setTimeout(() => { $('.frame', modal).innerHTML = ''; }, 350);
+    };
+    document.addEventListener('click', (e) => {
+        const t = e.target.closest('[data-video]');
+        if (t) { e.preventDefault(); openVideo(t.dataset.video, t.dataset.title); }
+    });
+    modal?.addEventListener('click', (e) => { if (e.target === modal) closeVideo(); });
+    $('.mclose', modal || document)?.addEventListener('click', closeVideo);
+
+    /* ---------- photo viewer ---------- */
+    const lb = $('#lightbox');
+    let items = [], idx = 0;
+    const show = (i) => {
+        idx = (i + items.length) % items.length;
+        $('img', lb).src = items[idx].href;
+        $('img', lb).alt = items[idx].dataset.caption || '';
+        $('p', lb).textContent = items[idx].dataset.caption || '';
+    };
+    const closeLb = () => { lb?.classList.remove('open'); document.body.style.overflow = ''; };
+    $$('[data-gallery]').forEach((g) => {
+        const links = $$('[data-lightbox]', g);
+        links.forEach((a, i) => a.addEventListener('click', (e) => {
+            e.preventDefault();
+            items = links; show(i);
+            lb.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }));
+    });
+    if (lb) {
+        $('.mclose', lb).addEventListener('click', closeLb);
+        $('.prev', lb).addEventListener('click', () => show(idx - 1));
+        $('.next', lb).addEventListener('click', () => show(idx + 1));
+        lb.addEventListener('click', (e) => { if (e.target === lb) closeLb(); });
+    }
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { closeVideo(); closeLb(); setNav(false); }
+        if (lb?.classList.contains('open')) {
+            if (e.key === 'ArrowLeft') show(idx - 1);
+            if (e.key === 'ArrowRight') show(idx + 1);
+        }
+    });
+
+    /* ---------- reel arrows ---------- */
+    $$('[data-slide]').forEach((b) => b.addEventListener('click', () => {
+        const rail = document.getElementById(b.dataset.slide);
+        rail?.scrollBy({ left: (b.dataset.dir === 'prev' ? -1 : 1) * rail.clientWidth * 0.8, behavior: 'smooth' });
+    }));
+
+    /* ---------- listen: recorded audio, else the browser reads the text aloud ---------- */
+    $$('[data-listen]').forEach((btn) => {
+        const audio = document.getElementById(btn.dataset.audio || '');
+        const label = $('.lbl', btn);
+        const idle = label?.textContent;
+        const setPlaying = (on) => {
+            btn.classList.toggle('playing', on);
+            if (label) label.textContent = on ? btn.dataset.stop : idle;
+        };
+        btn.addEventListener('click', () => {
+            if (audio) {
+                if (audio.paused) { audio.play(); setPlaying(true); audio.onended = () => setPlaying(false); }
+                else { audio.pause(); setPlaying(false); }
+                return;
+            }
+            const synth = window.speechSynthesis;
+            if (!synth) { alert(btn.dataset.unsupported); return; }
+            if (synth.speaking) { synth.cancel(); setPlaying(false); return; }
+            const text = (document.getElementById(btn.dataset.listen)?.innerText || '').trim();
+            const voices = synth.getVoices();
+            const voice = voices.find((v) => v.lang.toLowerCase().startsWith(lang)) || null;
+            // Short chunks: some browsers stop long speech after ~15 seconds.
+            const parts = text.split(/(?<=[.!?।\n])\s+/).filter(Boolean);
+            parts.forEach((part, i) => {
+                const u = new SpeechSynthesisUtterance(part);
+                u.lang = lang === 'ta' ? 'ta-IN' : 'en-IN';
+                if (voice) u.voice = voice;
+                u.rate = 0.95;
+                if (i === parts.length - 1) u.onend = () => setPlaying(false);
+                synth.speak(u);
+            });
+            setPlaying(true);
+        });
+    });
+    window.speechSynthesis?.getVoices(); // warm up voice list
+
+    /* ---------- share ---------- */
+    $$('[data-share]').forEach((b) => b.addEventListener('click', async (e) => {
+        if (navigator.share) {
+            e.preventDefault();
+            try { await navigator.share({ title: document.title, url: location.href }); } catch (_) {}
+        }
+    }));
+
+    /* ---------- THE ROAD: a winding path that draws as you scroll ---------- */
+    const road = $('.road');
+    if (road) {
+        const svg = $('.road-svg', road);
+        const paths = $$('path', svg);
+        const glow = $('.glow', svg);
+        const traveller = $('.traveller', road);
+        const stops = $$('.stop', road);
+        let samples = [], total = 0;
+
+        // Catmull-Rom spline through points → smooth cubic Béziers
+        const spline = (pts) => {
+            let d = `M${pts[0].x},${pts[0].y}`;
+            for (let i = 0; i < pts.length - 1; i++) {
+                const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+                const c1 = { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 };
+                const c2 = { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 };
+                d += ` C${c1.x},${c1.y} ${c2.x},${c2.y} ${p2.x},${p2.y}`;
+            }
+            return d;
+        };
+
+        const build = () => {
+            const box = road.getBoundingClientRect();
+            const w = box.width, h = road.scrollHeight;
+            svg.setAttribute('width', w); svg.setAttribute('height', h);
+            const wide = innerWidth > 980;
+            const sway = wide ? 64 : 8; // stays inside the middle column so the road never runs under a card
+            const marks = stops.map((s) => {
+                const r = $('.milestone', s).getBoundingClientRect();
+                return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2 };
+            });
+            if (!marks.length) return;
+            const pts = [{ x: marks[0].x, y: 0 }];
+            marks.forEach((m, i) => {
+                pts.push(m);
+                const n = marks[i + 1];
+                if (n) pts.push({ x: m.x + (i % 2 ? -sway : sway), y: (m.y + n.y) / 2 });
+            });
+            pts.push({ x: marks[marks.length - 1].x, y: h });
+            const d = spline(pts);
+            paths.forEach((p) => p.setAttribute('d', d));
+            total = glow.getTotalLength();
+            glow.style.strokeDasharray = total;
+            samples = [];
+            for (let i = 0; i <= 300; i++) {
+                const p = glow.getPointAtLength((total * i) / 300);
+                samples.push({ l: (total * i) / 300, x: p.x, y: p.y });
+            }
+            stops.forEach((s, i) => { s.dataset.y = marks[i].y; });
+            update();
+        };
+
+        const update = () => {
+            if (!samples.length) return;
+            const box = road.getBoundingClientRect();
+            const targetY = innerHeight * 0.55 - box.top; // where the reader's eye is, in road coordinates
+            let pt = samples[0];
+            for (const s of samples) { if (s.y <= targetY) pt = s; else break; }
+            if (targetY >= samples[samples.length - 1].y) pt = samples[samples.length - 1];
+            glow.style.strokeDashoffset = total - pt.l;
+            traveller.style.transform = `translate(${pt.x}px, ${pt.y}px)`;
+            stops.forEach((s) => {
+                const y = +s.dataset.y;
+                s.classList.toggle('reached', pt.y >= y - 4);
+                s.classList.toggle('near', targetY + innerHeight * 0.5 >= y);
+            });
+        };
+
+        let ticking = false;
+        addEventListener('scroll', () => {
+            if (!ticking) { requestAnimationFrame(() => { update(); ticking = false; }); ticking = true; }
+        }, { passive: true });
+        addEventListener('resize', () => requestAnimationFrame(build));
+        addEventListener('load', build);
+        document.fonts?.ready.then(build);
+        build();
+    }
+})();
