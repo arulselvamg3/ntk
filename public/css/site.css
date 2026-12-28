@@ -202,7 +202,8 @@ button { font: inherit; color: inherit; }
 .reels-wrap { position: relative; }
 .reels { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(300px, 380px); gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 4px 18px; scrollbar-width: none; }
 .reels::-webkit-scrollbar { display: none; }
-.reel { scroll-snap-align: start; display: block; text-align: left; border: 0; padding: 0; background: none; cursor: pointer; color: inherit; }
+.reel { scroll-snap-align: start; display: block; text-align: left; color: inherit; }
+.reel .thumb { display: block; width: 100%; border: 0; padding: 0; cursor: pointer; }
 .reel .thumb { position: relative; aspect-ratio: 16/10; border-radius: var(--r); overflow: hidden; background: var(--night-3) center / cover; box-shadow: var(--shadow-sm); }
 .reel .thumb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(0,0,0,.7)); transition: opacity .3s; }
 .reel .thumb .playbtn { position: absolute; left: 18px; bottom: 16px; z-index: 1; width: 52px; height: 52px; }
@@ -211,9 +212,17 @@ button { font: inherit; color: inherit; }
 .reel .thumb .tag { position: absolute; left: 14px; top: 14px; z-index: 1; padding: 3px 12px; border-radius: 999px; background: rgba(255,255,255,.92); color: var(--ink); font-weight: 700; font-size: .78rem; }
 .reel .thumb .tag.speech { background: var(--gold); }
 .reel .thumb .dur { position: absolute; right: 14px; top: 14px; z-index: 1; }
-.reel:hover .thumb { box-shadow: var(--shadow); }
-.reel:hover .playbtn { transform: scale(1.12); }
-.reel b { display: block; margin-top: 14px; font-family: var(--display); font-size: 1.15rem; line-height: 1.3; }
+.reel .thumb:hover { box-shadow: var(--shadow); }
+.reel .thumb:hover .playbtn { transform: scale(1.12); }
+.reel-title { display: block; margin-top: 14px; font-family: var(--display); font-weight: 700; font-size: 1.15rem; line-height: 1.3; color: inherit; }
+.reel-title:hover { color: var(--red); }
+.section.dark .reel-title:hover { color: var(--gold); }
+.reel small { display: block; }
+.reel small:empty { display: none; }
+.reel-more { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-weight: 700; font-size: .92rem; color: var(--red); }
+.section.dark .reel-more { color: var(--gold); }
+.reel-more .i { width: 18px; height: 18px; transition: transform .2s; }
+.reel-more:hover .i { transform: translateX(3px); }
 .reel small { color: var(--ink-3); }
 .section.dark .reel small { color: rgba(255,255,255,.55); }
 .arrows { display: flex; flex-wrap: wrap; gap: 10px; }
