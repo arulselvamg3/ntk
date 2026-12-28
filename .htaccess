@@ -1,0 +1,19 @@
+# Root .htaccess — sends every request into the public/ folder.
+# Needed on hosts like InfinityFree where the domain points at /htdocs
+# (the project root) instead of /htdocs/public.
+
+DirectoryIndex index.php
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Everything that is not already inside public/ goes there.
+    RewriteRule ^(?!public/)(.*)$ public/$1 [L]
+</IfModule>
+
+# Never serve secrets or code from the root, even if rewriting is off.
+<FilesMatch "^(\.env.*|composer\.(json|lock)|artisan|package\.json|phpunit\.xml|vite\.config\.js)$">
+    Require all denied
+</FilesMatch>

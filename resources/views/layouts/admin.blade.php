@@ -73,7 +73,7 @@
             </div>
             <div class="foot-links">
                 <a href="{{ route('admin.password') }}" class="{{ request()->routeIs('admin.password') ? 'active' : '' }}" title="My password">@icon('key')<span>Password</span></a>
-                <a href="{{ route('home') }}" target="_blank" rel="noopener" title="View website">@icon('external')<span>Website</span></a>
+                <a href="{{ rtrim(route('home'), '/') }}/" target="_blank" rel="noopener" title="View website">@icon('external')<span>Website</span></a>
                 <form method="post" action="{{ route('admin.logout') }}">@csrf<button type="submit" title="Sign out">@icon('logout')<span>Sign out</span></button></form>
             </div>
         </div>

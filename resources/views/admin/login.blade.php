@@ -21,7 +21,7 @@
     <div class="field"><label for="password">Password</label><input type="password" id="password" name="password" required></div>
     <label class="check"><input type="checkbox" name="remember" value="1"> Remember me</label>
     <button class="btn btn-red" style="width:100%;justify-content:center;padding:11px">Sign in</button>
-    <p style="text-align:center;margin:14px 0 0"><a href="{{ route('home') }}">← Back to website</a></p>
+    <p style="text-align:center;margin:14px 0 0"><a href="{{ rtrim(route('home'), '/') }}/">← Back to website</a></p>
 </form>
 </body>
 </html>
