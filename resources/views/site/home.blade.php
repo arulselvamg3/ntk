@@ -1,27 +1,22 @@
 @extends('layouts.site')
 
 @section('content')
-{{-- ============ HERO: one tap to watch ============ --}}
+{{-- ============ HERO: one message, one action ============ --}}
 <section class="hero">
     @if($featured)<div class="hero-bg" style="background-image:url('{{ $featured->thumb_url }}')"></div>@endif
-    <div class="container">
-        <div class="rise">
-            <span class="pill"><span class="dot">@icon('play')</span> {{ __('Watch · Listen · Read — in Tamil') }}</span>
+    <div class="container hero-grid">
+        <div class="hero-copy rise">
             <h1>{!! site_text('hero_title', __('Our schemes.<br>Your <span class="grad-text">future.</span>')) !!}</h1>
             <p class="lead">{{ site_text('hero_subtitle', __('Simple videos and pictures that explain what we will do for you, your family and your village.')) }}</p>
             <div class="hero-cta">
                 @if($featured)
-                    <button class="watch-now" data-video="{{ $featured->youtube_id }}" data-title="{{ $featured->tr('title') }}">
-                        <span class="playbtn"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
-                        <span><b>{{ __('Watch now') }}</b><small>{{ \Illuminate\Support\Str::limit($featured->tr('title'), 38) }}</small></span>
+                    <button class="btn btn-gold" data-video="{{ $featured->youtube_id }}" data-title="{{ $featured->tr('title') }}">
+                        <svg class="i" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg> {{ __('Watch now') }}
                     </button>
+                    <a href="#road" class="btn btn-glass">{{ __('See the schemes') }} @icon('arrow')</a>
+                @else
+                    <a href="#road" class="btn btn-gold">{{ __('See the schemes') }} @icon('arrow')</a>
                 @endif
-                <a href="#road" class="btn btn-gold">{{ __('Start the journey') }} @icon('arrow')</a>
-            </div>
-            <div class="stats">
-                <div><b data-count="{{ $schemeCount }}">{{ $schemeCount }}</b><span>{{ __('Schemes') }}</span></div>
-                @if($videoCount)<div><b data-count="{{ $videoCount }}">{{ $videoCount }}</b><span>{{ __('Videos') }}</span></div>@endif
-                <div><b data-count="234">234</b><span>{{ __('Constituencies') }}</span></div>
             </div>
         </div>
 
@@ -32,28 +27,21 @@
                     <span class="cap"><small>{{ $featured->type_label_tr }}</small><b>{{ $featured->tr('title') }}</b></span>
                 </button>
             @else
-                <a class="screen placeholder" href="{{ route('schemes.index') }}">
-                    <span class="logo-card"><img src="{{ site_image('logo', 'ntk-logo.png') }}" alt=""></span>
-                </a>
-            @endif
-            <div class="float a">
-                <img src="{{ site_image('symbol', 'election-symbol.jpg') }}" alt="">
-                <span>{{ __('Our symbol') }}<small>{{ site_text('symbol_name', __('Farmer')) }}</small></span>
-            </div>
-            @if($leader)
-                <div class="float b"><span class="ic">@icon('mic')</span><span>{{ $leader->tr('name') }}<small>{{ $leader->tr('designation') }}</small></span></div>
+                <div class="symbol-card">
+                    <img src="{{ site_image('symbol', 'election-symbol.jpg') }}" alt="{{ __('Election symbol') }}">
+                    <span>{{ __('Our symbol') }}<b>{{ site_text('symbol_name', __('Farmer')) }}</b></span>
+                </div>
             @endif
         </div>
     </div>
 
     @if($stops->count())
-    <div class="topic-rail">
-        <div class="container">
-            <div class="rail">
-                @foreach($stops as $t)
-                    <a href="{{ route('topic', $t) }}" style="--c: {{ $t->color }}"><span class="ic">@icon($t->icon)</span>{{ $t->tr('name') }}</a>
-                @endforeach
-            </div>
+    <div class="container topic-rail">
+        <span class="rail-label">{{ __('Choose a topic') }}</span>
+        <div class="rail">
+            @foreach($stops as $t)
+                <a href="{{ route('topic', $t) }}" style="--c: {{ $t->color }}"><span class="ic">@icon($t->icon)</span>{{ $t->tr('name') }}</a>
+            @endforeach
         </div>
     </div>
     @endif

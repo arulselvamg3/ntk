@@ -18,6 +18,7 @@
         scrim?.classList.toggle('open', open);
         $('.menu-btn')?.setAttribute('aria-expanded', open);
         document.body.style.overflow = open ? 'hidden' : '';
+        document.body.classList.toggle('nav-open', open);
     };
     $('.menu-btn')?.addEventListener('click', () => setNav(true));
     $('.nav-close')?.addEventListener('click', () => setNav(false));
