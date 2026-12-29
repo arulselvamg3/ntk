@@ -38,6 +38,7 @@ class Access
         'users' => ['Users', 'System', ['view', 'create', 'edit', 'delete']],
         'roles' => ['Roles & permissions', 'System', ['view', 'create', 'edit', 'delete']],
         'activity' => ['Activity log', 'System', ['view']],
+        'mail' => ['Email (SMTP) settings & log', 'System', ['view', 'edit']],
     ];
 
     /** Controller method => action. */
@@ -49,7 +50,7 @@ class Access
         // extra actions used by the IT Wing modules
         'export' => 'view', 'download' => 'view',
         'status' => 'edit', 'moderate' => 'edit', 'moderateReply' => 'edit', 'resolve' => 'edit',
-        'destroyReply' => 'delete',
+        'destroyReply' => 'delete', 'test' => 'edit',
     ];
 
     /** Admin routes every signed-in CMS user may open. */

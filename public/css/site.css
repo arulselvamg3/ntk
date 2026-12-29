@@ -1257,3 +1257,13 @@ html.scrolled .page-tabs, html.scrolled .actbar { top: calc(var(--header) - 6px)
 /* the road's single column must not grow to the widest flag (long English text) */
 .road { grid-template-columns: minmax(0, 1fr); }
 .road-start .flag, .road-end .flag { max-width: 100%; white-space: normal; text-align: left; }
+
+/* single Sign in button (guests) */
+.btn.signin { height: 38px; padding: 0 18px; gap: 6px; }
+.btn.signin .i { width: 17px; height: 17px; }
+.me-links.one { grid-template-columns: 1fr; }
+.auth-switch { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid var(--line); text-align: center; font-weight: 600; color: var(--ink-2); }
+.auth-switch a { display: inline-flex; align-items: center; gap: 4px; color: var(--red); font-weight: 800; }
+.auth-switch a .i { width: 16px; height: 16px; }
+@media (max-width: 480px) { .btn.signin { display: none; } }
+.auth.one { grid-template-columns: minmax(0, 520px); justify-content: center; }

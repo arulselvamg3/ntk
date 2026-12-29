@@ -33,6 +33,10 @@ Route::prefix('portal')->name('portal.')->group(function () {
         Route::post('register', [Portal\AuthController::class, 'register'])->middleware('throttle:5,10')->name('register.store');
         Route::get('login', [Portal\AuthController::class, 'showLogin'])->name('login');
         Route::post('login', [Portal\AuthController::class, 'login'])->middleware('throttle:6,1')->name('login.store');
+        Route::get('forgot-password', [Portal\PasswordController::class, 'request'])->name('password.request');
+        Route::post('forgot-password', [Portal\PasswordController::class, 'email'])->middleware('throttle:5,10')->name('password.email');
+        Route::get('reset-password/{token}', [Portal\PasswordController::class, 'edit'])->name('password.reset');
+        Route::post('reset-password', [Portal\PasswordController::class, 'update'])->middleware('throttle:6,1')->name('password.update');
     });
     Route::post('logout', [Portal\AuthController::class, 'logout'])->name('logout');
 
@@ -94,6 +98,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('messages', Admin\MessageController::class)->only(['index', 'show', 'destroy']);
 
         Route::get('settings', [Admin\SettingController::class, 'edit'])->name('settings');
+        Route::get('mail', [Admin\MailController::class, 'index'])->name('mail.index');
+        Route::put('mail', [Admin\MailController::class, 'update'])->name('mail.update');
+        Route::post('mail/test', [Admin\MailController::class, 'test'])->middleware('throttle:6,1')->name('mail.test');
         Route::put('settings', [Admin\SettingController::class, 'update'])->name('settings.update');
 
         // User access control (each route is checked against the user's role by the "admin" middleware)

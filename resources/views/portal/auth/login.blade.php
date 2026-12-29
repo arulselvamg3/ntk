@@ -14,6 +14,7 @@
         <form class="form" method="post" action="{{ route('portal.login.store') }}">
             @csrf
             <h2>{{ __('Sign in') }}</h2>
+            @if(session('status'))<div class="alert">@icon('check') {{ session('status') }}</div>@endif
             @if($errors->any())<div class="alert bad">@icon('info') {{ $errors->first() }}</div>@endif
             <div class="field">
                 <label for="login">{{ __('Mobile number or email') }}</label>
@@ -25,7 +26,12 @@
             </div>
             <label class="checkline"><input type="checkbox" name="remember" value="1"> {{ __('Keep me signed in on this phone') }}</label>
             <button class="btn" style="width:100%">@icon('key') {{ __('Sign in') }}</button>
-            <p class="muted small">{{ __('Forgot your password? Ask your district IT Wing coordinator to reset it.') }}</p>
+            @if(\App\Support\Mailer::enabled('password_reset'))
+                <p class="muted small"><a class="link" href="{{ route('portal.password.request') }}">{{ __('Forgot your password?') }}</a></p>
+            @else
+                <p class="muted small">{{ __('Forgot your password? Ask your district IT Wing coordinator to reset it.') }}</p>
+            @endif
+            <p class="auth-switch">{{ __('New here?') }} <a href="{{ route('portal.register') }}">{{ __('Create an account') }} @icon('arrow')</a></p>
         </form>
         <div class="auth-side">
             <h3>{{ __('New here?') }}</h3>

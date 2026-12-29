@@ -24,7 +24,8 @@ class SuggestionController extends Controller
             'subject' => 'required|string|max:160',
             'message' => 'required|string|min:10|max:4000',
         ]);
-        auth('cadre')->user()->suggestions()->create($d);
+        $suggestion = auth('cadre')->user()->suggestions()->create($d);
+        \App\Support\Notify::adminNewSuggestion($suggestion);
 
         return back()->with('success', __('Thank you! Your suggestion has reached the IT Wing.'));
     }

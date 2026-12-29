@@ -43,6 +43,8 @@ class AuthController extends Controller
         $d['level'] = 'member';
 
         $cadre = Cadre::create($d);
+        \App\Support\Notify::cadreRegistered($cadre);
+        \App\Support\Notify::adminNewCadre($cadre);
         Auth::guard('cadre')->login($cadre);
         $request->session()->regenerate();
 

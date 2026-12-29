@@ -23,6 +23,12 @@ class Cadre extends Authenticatable
         ];
     }
 
+    /** "Forgot password": sent through the site's own mailer (Admin > Email), not Laravel notifications. */
+    public function sendPasswordResetNotification($token): void
+    {
+        \App\Support\Notify::passwordReset($this, route('portal.password.reset', ['token' => $token, 'email' => $this->email]));
+    }
+
     public function verifier()
     {
         return $this->belongsTo(User::class, 'verified_by');

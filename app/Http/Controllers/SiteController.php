@@ -163,7 +163,8 @@ class SiteController extends Controller
             'message' => ($type === 'contact' ? 'required' : 'nullable').'|string|max:3000',
         ]);
 
-        Message::create($data + ['type' => $type]);
+        $message = Message::create($data + ['type' => $type]);
+        \App\Support\Notify::adminNewMessage($message);
 
         return back()->with('success', $type === 'join'
             ? __('Thank you for joining! Our team will call you soon.')

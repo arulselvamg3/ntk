@@ -250,3 +250,18 @@ table.bars .bar { display: block; height: 10px; border-radius: 99px; background:
 .side-nav .solo { margin-bottom: 4px; font-weight: 700; }
 .side-nav [hidden] { display: none !important; }
 .side-none { margin: 10px 12px; color: rgba(255,255,255,.5); font-size: .9rem; }
+
+/* ---------- Email (SMTP) page ---------- */
+.mailstate { display: flex; align-items: center; gap: 14px; padding: 14px 18px; margin-bottom: 20px; border-radius: 12px; border: 1px solid; }
+.mailstate .i { width: 28px; height: 28px; flex-shrink: 0; }
+.mailstate b { display: block; font-size: 1.05rem; }
+.mailstate span { color: var(--muted); }
+.mailstate.on { background: #e9f7ee; border-color: #bfe3c7; color: #1b6b31; }
+.mailstate.off { background: #fff8e6; border-color: #f2dc9b; color: #7a5800; }
+.seg-radio { display: flex; flex-wrap: wrap; gap: 8px; }
+.seg-radio label { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; font-weight: 600; cursor: pointer; }
+.seg-radio label:has(input:checked) { border-color: var(--red); background: #fff4f3; }
+.check.big { font-size: 1.05rem; }
+.check.big input { width: 20px; height: 20px; }
+.check .pill { margin-left: auto; }
+.mailerr { margin-top: 4px; color: #9b1c1c; font-size: .8rem; word-break: break-word; }

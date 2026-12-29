@@ -42,7 +42,11 @@ class CadreController extends AdminController
     {
         $d = $this->data($request, $cadre);
         $this->stampVerification($d, $cadre);
+        $changed = isset($d['status']) && $cadre->status !== $d['status'];
         $cadre->update($d);
+        if ($changed) {
+            \App\Support\Notify::cadreStatus($cadre);
+        }
 
         return redirect()->route('admin.cadres.index')->with('success', 'Cadre updated.');
     }
@@ -55,7 +59,11 @@ class CadreController extends AdminController
             'status_note' => 'nullable|string|max:500',
         ]);
         $this->stampVerification($d, $cadre);
+        $changed = $cadre->status !== $d['status'];
         $cadre->update($d);
+        if ($changed) {
+            \App\Support\Notify::cadreStatus($cadre);
+        }
 
         return back()->with('success', $cadre->name.': '.Portal::STATUSES[$d['status']].'.');
     }

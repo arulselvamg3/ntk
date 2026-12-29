@@ -32,11 +32,15 @@ class SuggestionController extends AdminController
             'status' => ['required', Rule::in(array_keys(Portal::SUGGESTION_STATUSES))],
             'reply' => 'nullable|string|max:4000',
         ]);
-        if (($d['reply'] ?? null) !== $suggestion->reply) {
+        $newReply = ($d['reply'] ?? null) !== $suggestion->reply;
+        if ($newReply) {
             $d['replied_by'] = auth()->id();
             $d['replied_at'] = $d['reply'] ? now() : null;
         }
         $suggestion->update($d);
+        if ($newReply && $suggestion->reply) {
+            \App\Support\Notify::suggestionReply($suggestion);
+        }
 
         return redirect()->route('admin.suggestions.index')->with('success', 'Suggestion updated.');
     }

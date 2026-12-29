@@ -52,6 +52,7 @@
         ]],
         'settings' => ['Settings & access', 'gear', [
             ['admin.settings', 'gear', 'Site settings', 'settings.view', 'admin.settings', null],
+            ['admin.mail.index', 'mail', 'Email (SMTP)', 'mail.view', 'admin.mail.*', null],
             ['admin.users.index', 'user', 'Users', 'users.view', 'admin.users.*', null],
             ['admin.roles.index', 'shield', 'Roles & permissions', 'roles.view', 'admin.roles.*', null],
         ]],

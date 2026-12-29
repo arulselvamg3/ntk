@@ -43,9 +43,8 @@
             @else
                 <div class="nav-me guest">
                     <p>{{ __('Cadres and supporters: sign in to share facts, videos and discuss.') }}</p>
-                    <div class="me-links">
-                        <a href="{{ route('portal.login') }}">@icon('key') {{ __('Login') }}</a>
-                        <a href="{{ route('portal.register') }}" class="primary">@icon('user') {{ __('Sign up') }}</a>
+                    <div class="me-links one">
+                        <a href="{{ route('portal.login') }}" class="primary">@icon('user') {{ __('Sign in') }}</a>
                     </div>
                 </div>
             @endif
@@ -77,10 +76,7 @@
                     </div>
                 </details>
             @else
-                <div class="auth-btns">
-                    <a class="tool login {{ request()->routeIs('portal.login') ? 'on' : '' }}" href="{{ route('portal.login') }}">{{ __('Login') }}</a>
-                    <a class="btn btn-sm signup" href="{{ route('portal.register') }}">{{ __('Sign up') }}</a>
-                </div>
+                <a class="btn btn-sm signin" href="{{ route('portal.login') }}">@icon('user') {{ __('Sign in') }}</a>
             @endif
             <a class="tool" href="{{ route('lang', app()->getLocale() === 'ta' ? 'en' : 'ta') }}" title="{{ __('Change language') }}">{{ app()->getLocale() === 'ta' ? 'EN' : 'தமிழ்' }}</a>
             <button class="tool size" data-textsize title="{{ __('Bigger text') }}" aria-label="{{ __('Bigger text') }}">அ+</button>
@@ -96,18 +92,6 @@
 
 <footer class="footer">
     <div class="container">
-        <div class="footer-top">
-            <h3>{{ __('Know the facts. Share the truth.') }}</h3>
-            <div style="display:flex;gap:12px;flex-wrap:wrap">
-                @if($cadreMe)
-                    <a class="btn" href="{{ route('portal.dashboard') }}">@icon('grid') {{ __('My desk') }}</a>
-                @else
-                    <a class="btn" href="{{ route('portal.register') }}">@icon('user') {{ __('Sign up') }}</a>
-                    <a class="btn btn-glass" href="{{ route('portal.login') }}">@icon('key') {{ __('Login') }}</a>
-                @endif
-                @if(!empty($site['whatsapp']))<a class="btn btn-glass" href="https://wa.me/{{ preg_replace('/\D/', '', $site['whatsapp']) }}" target="_blank" rel="noopener">@icon('whatsapp') WhatsApp</a>@endif
-            </div>
-        </div>
         <div class="cols">
             <div>
                 <a class="flogo" href="{{ route('home') }}"><span class="logo-mark"><img src="{{ site_image('logo', 'ntk-emblem.png') }}" alt=""></span><b>{{ site_text('site_name', 'Naam Tamilar Katchi') }}</b></a>
@@ -163,7 +147,7 @@
     @if($cadreMe)
         <a href="{{ route('portal.dashboard') }}" class="join-tab {{ request()->is('portal*') ? 'on' : '' }}">@icon('grid')<span>{{ __('My desk') }}</span></a>
     @else
-        <a href="{{ route('portal.login') }}" class="join-tab {{ request()->is('portal/login', 'portal/register') ? 'on' : '' }}">@icon('user')<span>{{ __('Login') }}</span></a>
+        <a href="{{ route('portal.login') }}" class="join-tab {{ request()->is('portal/login', 'portal/register') ? 'on' : '' }}">@icon('user')<span>{{ __('Sign in') }}</span></a>
     @endif
 </nav>
 
