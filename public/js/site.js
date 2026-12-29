@@ -195,8 +195,12 @@
             return d;
         };
 
+        const halo = $('.glow-halo', svg);
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let cur = null, raf = 0; // the traveller's position along the road (road y), eased toward the scroll
+
         const build = () => {
-            // lock each stop's height so projecting its card (absolute, full width) never moves the page
+            // lock each stop's height so projecting its card never moves the page
             stops.forEach((s) => { s.classList.remove('spot'); s.style.height = ''; });
             road.classList.remove('has-spot');
             stops.forEach((s) => { s.style.height = s.offsetHeight + 'px'; });
@@ -220,50 +224,72 @@
             const d = spline(pts);
             paths.forEach((p) => p.setAttribute('d', d));
             total = glow.getTotalLength();
-            glow.style.strokeDasharray = total;
+            [glow, halo].forEach((p) => p && (p.style.strokeDasharray = total));
+            // fine samples along the curve; positions between them are interpolated, so movement never steps
             samples = [];
-            for (let i = 0; i <= 300; i++) {
-                const p = glow.getPointAtLength((total * i) / 300);
-                samples.push({ l: (total * i) / 300, x: p.x, y: p.y });
+            const N = Math.max(400, Math.round(total / 4));
+            for (let i = 0; i <= N; i++) {
+                const l = (total * i) / N, p = glow.getPointAtLength(l);
+                samples.push({ l, x: p.x, y: p.y });
             }
             stops.forEach((s, i) => { s.dataset.y = marks[i].y; });
+            cur = null; spot = null;
             update();
         };
 
-        const update = () => {
-            if (!samples.length) return;
-            const box = road.getBoundingClientRect();
-            const targetY = innerHeight * 0.55 - box.top; // where the reader's eye is, in road coordinates
-            let pt = samples[0];
-            for (const s of samples) { if (s.y <= targetY) pt = s; else break; }
-            if (targetY >= samples[samples.length - 1].y) pt = samples[samples.length - 1];
-            glow.style.strokeDashoffset = total - pt.l;
-            traveller.style.transform = `translate(${pt.x}px, ${pt.y}px)`;
-            // Spotlight: from the moment the traveller reaches a stop until you scroll past that stop's box
-            let spot = null;
-            stops.forEach((s) => {
-                const y = +s.dataset.y;
-                s.classList.toggle('reached', pt.y >= y - 4);
-                s.classList.toggle('near', targetY + innerHeight * 0.5 >= y);
-                if (!spot && targetY >= y && targetY < s.offsetTop + s.offsetHeight) spot = s;
-            });
-            stops.forEach((s) => { if (s !== spot) s.classList.remove('spot'); });
-            if (spot) {
-                spot.classList.add('spot');
-                // keep the projected card centred in the visible area, within its stop
-                const sr = spot.getBoundingClientRect(), ch = $('.card', spot).offsetHeight;
-                const header = $('.header')?.offsetHeight || 0;
-                let top = (header + innerHeight) / 2 - sr.top - ch / 2;
-                const lo = Math.min(0, sr.height - ch), hi = Math.max(0, sr.height - ch);
-                spot.style.setProperty('--py', Math.round(Math.max(lo, Math.min(hi, top))) + 'px');
-            }
-            road.classList.toggle('has-spot', !!spot);
+        // the point on the road at height y: binary search, then interpolate between the two nearest samples
+        const pointAt = (y) => {
+            const last = samples.length - 1;
+            if (y <= samples[0].y) return samples[0];
+            if (y >= samples[last].y) return samples[last];
+            let lo = 0, hi = last;
+            while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (samples[mid].y <= y) lo = mid; else hi = mid; }
+            const a = samples[lo], b = samples[hi], t = b.y > a.y ? (y - a.y) / (b.y - a.y) : 0;
+            return { l: a.l + (b.l - a.l) * t, x: a.x + (b.x - a.x) * t, y };
         };
 
-        let ticking = false;
-        addEventListener('scroll', () => {
-            if (!ticking) { requestAnimationFrame(() => { update(); ticking = false; }); ticking = true; }
-        }, { passive: true });
+        let spot = null;
+        const draw = (y) => {
+            const pt = pointAt(y);
+            const off = total - pt.l;
+            glow.style.strokeDashoffset = off;
+            if (halo) halo.style.strokeDashoffset = off;
+            traveller.style.transform = `translate3d(${pt.x}px, ${pt.y}px, 0)`;
+            // Spotlight: from the moment the traveller reaches a stop until you scroll past that stop's box
+            let next = null;
+            stops.forEach((s) => {
+                const sy = +s.dataset.y;
+                s.classList.toggle('reached', pt.y >= sy - 4);
+                s.classList.toggle('near', y + innerHeight * 0.5 >= sy);
+                if (!next && y >= sy && y < s.offsetTop + s.offsetHeight) next = s;
+            });
+            if (next !== spot) {
+                if (spot) spot.classList.remove('spot');
+                spot = next;
+                if (spot) {
+                    spot.classList.add('spot');
+                    // CSS keeps the projected card centred (sticky); it only needs the card's height
+                    spot.style.setProperty('--ch', $('.card', spot).offsetHeight + 'px');
+                }
+                road.classList.toggle('has-spot', !!spot);
+            }
+        };
+
+        const target = () => innerHeight * 0.55 - road.getBoundingClientRect().top; // reader's eye, in road coordinates
+        const tick = () => {
+            raf = 0;
+            const t = target();
+            if (cur === null || still) cur = t;
+            else {
+                const gap = t - cur;
+                cur = Math.abs(gap) < 0.5 ? t : cur + gap * 0.16; // glide toward the scroll position
+            }
+            draw(cur);
+            if (cur !== t) raf = requestAnimationFrame(tick);
+        };
+        const update = () => { if (samples.length && !raf) raf = requestAnimationFrame(tick); };
+
+        addEventListener('scroll', update, { passive: true });
         addEventListener('resize', () => requestAnimationFrame(build));
         addEventListener('load', build);
         document.fonts?.ready.then(build);

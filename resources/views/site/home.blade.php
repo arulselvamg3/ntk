@@ -69,7 +69,7 @@
         <div class="road">
             <svg class="road-svg" aria-hidden="true">
                 <defs><linearGradient id="roadGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb400"/><stop offset=".5" stop-color="#e3241b"/><stop offset="1" stop-color="#18a04f"/></linearGradient></defs>
-                <path class="edge"/><path class="asphalt"/><path class="lane"/><path class="glow"/>
+                <path class="edge"/><path class="asphalt"/><path class="lane"/><path class="glow-halo"/><path class="glow"/>
             </svg>
             <div class="traveller"><img src="{{ site_image('symbol', 'election-symbol.jpg') }}" alt=""></div>
 
