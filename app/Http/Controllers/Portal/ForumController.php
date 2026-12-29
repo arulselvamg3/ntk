@@ -6,17 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Models\Cadre;
 use App\Models\ForumBoard;
 use App\Models\ForumFlag;
-use App\Models\ForumLike;
 use App\Models\ForumReply;
 use App\Models\ForumThread;
 use App\Models\Resource;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /**
- * Discussion forum: cadres share links to the reels and shorts they published, ask for feedback,
- * swap ideas and support each other. Moderators (portal level "moderator") pin, lock and hide.
+ * Discussion forum. Two parts:
+ *  - Community boards: cadres share links to the reels and shorts they published, ask for feedback and swap ideas.
+ *  - Official updates: daily posts by the IT Wing (written in the CMS); cadres discuss them in the comments.
+ * Comments are threaded: a comment can answer another comment.
  */
 class ForumController extends Controller
 {
@@ -25,31 +25,38 @@ class ForumController extends Controller
         return auth('cadre')->user();
     }
 
-    public function index(Request $request)
+    public function index(Request $request, ?ForumBoard $board = null)
     {
         $me = $this->me();
-        $threads = ForumThread::with(['cadre', 'board'])
+        abort_if($board?->is_official, 404);
+
+        $threads = ForumThread::community()->with(['cadre', 'board'])
             ->when(! $me->isModerator(), fn ($q) => $q->visible())
+            ->when($board, fn ($q) => $q->where('board_id', $board->id))
             ->when($request->boolean('mine'), fn ($q) => $q->where('cadre_id', $me->id))
-            ->ordered()->paginate(20)->withQueryString();
+            ->when($request->q, fn ($q, $s) => $q->where(fn ($w) => $w->where('title', 'like', "%{$s}%")->orWhere('body', 'like', "%{$s}%")))
+            ->ordered()->paginate(15)->withQueryString();
 
         return view('portal.forum.index', [
-            'boards' => ForumBoard::withCount(['threads' => fn ($q) => $q->visible()])->orderBy('sort_order')->get(),
+            'boards' => ForumBoard::where('is_official', false)->withCount(['threads' => fn ($q) => $q->visible()])->orderBy('sort_order')->get(),
             'threads' => $threads,
-            'board' => null,
+            'board' => $board,
+            'updates' => ForumThread::official()->visible()->latest()->take(3)->get(),
+            'top' => Cadre::where('status', 'verified')->withPostCount()->take(5)->get(),
         ]);
     }
 
-    public function board(ForumBoard $board)
+    public function board(Request $request, ForumBoard $board)
     {
-        $threads = $board->threads()->with(['cadre', 'board'])
-            ->when(! $this->me()->isModerator(), fn ($q) => $q->visible())
-            ->ordered()->paginate(20);
+        return $this->index($request, $board);
+    }
 
-        return view('portal.forum.index', [
-            'boards' => ForumBoard::withCount(['threads' => fn ($q) => $q->visible()])->orderBy('sort_order')->get(),
-            'threads' => $threads,
-            'board' => $board,
+    /** Official updates feed, newest first, grouped by day in the view. */
+    public function updates()
+    {
+        return view('portal.forum.updates', [
+            'items' => ForumThread::official()->visible()->with(['user', 'board', 'resource'])
+                ->orderByDesc('is_pinned')->latest()->paginate(12),
         ]);
     }
 
@@ -90,24 +97,18 @@ class ForumController extends Controller
         return redirect()->route('portal.forum.thread', $thread)->with('success', __('Posted. Thank you for sharing!'));
     }
 
-    public function thread(ForumThread $thread)
+    public function thread(Request $request, ForumThread $thread)
     {
         $me = $this->me();
         abort_if($thread->is_hidden && ! $me->isModerator() && $thread->cadre_id !== $me->id, 404);
 
-        $replies = $thread->replies()->with('cadre')
-            ->when(! $me->isModerator(), fn ($q) => $q->where(fn ($w) => $w->where('is_hidden', false)->orWhere('cadre_id', $me->id)))
-            ->oldest()->get();
-
-        $liked = ForumLike::where('cadre_id', $me->id)->where(fn ($q) => $q
-            ->where(fn ($w) => $w->where('likeable_type', ForumThread::class)->where('likeable_id', $thread->id))
-            ->orWhere(fn ($w) => $w->where('likeable_type', ForumReply::class)->whereIn('likeable_id', $replies->pluck('id'))))
-            ->get()->map(fn ($l) => ($l->likeable_type === ForumThread::class ? 't' : 'r').$l->likeable_id)->all();
+        $replies = $thread->replies()->with('cadre')->oldest()->get();
 
         return view('portal.forum.thread', [
-            'thread' => $thread->load(['cadre', 'board', 'resource']),
-            'replies' => $replies,
-            'liked' => $liked,
+            'thread' => $thread->load(['cadre', 'user', 'board', 'resource']),
+            'tree' => $replies->groupBy(fn ($r) => $r->parent_id ?? 0), // parent id => its replies
+            'count' => $replies->where('is_hidden', false)->whereNull('removed_at')->count(),
+            'replyTo' => $request->integer('reply') ? $replies->firstWhere('id', $request->integer('reply')) : null,
         ]);
     }
 
@@ -119,30 +120,14 @@ class ForumController extends Controller
             return back()->withErrors(['body' => __('This discussion is closed for new replies.')]);
         }
 
-        $d = $request->validate(['body' => 'required|string|min:2|max:3000']);
-        $thread->replies()->create(['cadre_id' => $me->id, 'body' => $d['body']]);
+        $d = $request->validate([
+            'body' => 'required|string|min:2|max:3000',
+            'parent_id' => ['nullable', 'integer', Rule::exists('forum_replies', 'id')->where('thread_id', $thread->id)],
+        ]);
+        $reply = $thread->replies()->create(['cadre_id' => $me->id, 'body' => $d['body'], 'parent_id' => $d['parent_id'] ?? null]);
         $thread->touchActivity();
 
-        return redirect()->to(route('portal.forum.thread', $thread).'#replies-end');
-    }
-
-    /** Toggle "support" on a thread or reply. */
-    public function like(Request $request, string $type, int $id)
-    {
-        $model = $this->target($type, $id);
-        $me = $this->me();
-
-        DB::transaction(function () use ($model, $me) {
-            $existing = $model->likes()->where('cadre_id', $me->id)->first();
-            $existing ? $existing->delete() : $model->likes()->create(['cadre_id' => $me->id]);
-            $model->forceFill(['like_count' => $model->likes()->count()])->save();
-        });
-
-        if ($request->expectsJson()) {
-            return response()->json(['count' => $model->like_count, 'liked' => $model->likes()->where('cadre_id', $me->id)->exists()]);
-        }
-
-        return back();
+        return redirect()->to(route('portal.forum.thread', $thread).'#c'.$reply->id);
     }
 
     public function flag(Request $request, string $type, int $id)
@@ -158,12 +143,16 @@ class ForumController extends Controller
         return back()->with('success', __('Thank you. A moderator will look at it.'));
     }
 
-    /** Authors can remove their own posts; moderators can remove any. */
+    /**
+     * Authors can remove their own posts; moderators can remove any.
+     * A comment that others have answered is blanked out ("removed") so the answers stay in place.
+     */
     public function destroy(string $type, int $id)
     {
         $model = $this->target($type, $id);
         $me = $this->me();
-        abort_unless($model->cadre_id === $me->id || $me->isModerator(), 403);
+        abort_unless(($model->cadre_id && $model->cadre_id === $me->id) || $me->isModerator(), 403);
+        abort_if($model instanceof ForumThread && $model->user_id, 403); // official updates are managed in the CMS
 
         if ($model instanceof ForumThread) {
             $model->delete();
@@ -172,7 +161,7 @@ class ForumController extends Controller
         }
 
         $thread = $model->thread;
-        $model->delete();
+        $model->children()->exists() ? $model->update(['removed_at' => now()]) : $model->delete();
         $thread->touchActivity();
 
         return back()->with('success', __('Removed.'));

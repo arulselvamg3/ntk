@@ -25,13 +25,20 @@ class PortalSeeder extends Seeder
             ]);
         }
 
+        // Official daily updates: written by the IT Wing in the CMS (Admin → Daily Updates), cadres comment.
+        ForumBoard::firstOrCreate(['slug' => 'official-updates'], [
+            'name' => 'Official updates', 'name_ta' => 'அதிகாரப்பூர்வ அறிவிப்புகள்',
+            'description' => 'Daily updates from the NTK IT Wing.', 'description_ta' => 'தகவல் தொழில்நுட்பப் பாசறையின் நாள்தோறும் அறிவிப்புகள்.',
+            'icon' => 'mic', 'is_locked' => true, 'is_official' => true, 'sort_order' => 0,
+        ]);
+
         $full = fn (array $modules) => collect($modules)
             ->flatMap(fn ($m) => array_map(fn ($a) => "$m.$a", Access::MODULES[$m][2]))->all();
 
         $roles = [
             'IT Wing Coordinator' => [
                 'Runs the cadre portal: verifies cadres, publishes resources, knowledge and announcements, moderates the forum, answers suggestions and sees reports.',
-                [...$full(['cadres', 'resources', 'knowledge', 'announcements', 'boards', 'forum', 'suggestions', 'reports']), 'categories.view'],
+                [...$full(['cadres', 'resources', 'knowledge', 'announcements', 'updates', 'boards', 'forum', 'suggestions', 'reports']), 'categories.view'],
             ],
             'Fact-check Team' => [
                 'Writes and updates knowledge base articles and fact checks, with references.',
@@ -44,6 +51,11 @@ class PortalSeeder extends Seeder
         ];
         foreach ($roles as $name => [$description, $permissions]) {
             Role::firstOrCreate(['name' => $name], ['description' => $description, 'permissions' => Access::clean($permissions)]);
+        }
+
+        // Modules added later are granted to the existing coordinator role once (other permissions are left as edited).
+        if ($coordinator = Role::firstWhere('name', 'IT Wing Coordinator')) {
+            $coordinator->update(['permissions' => Access::clean(array_unique([...($coordinator->permissions ?? []), ...$full(['updates'])]))]);
         }
     }
 }

@@ -29,6 +29,7 @@ class Access
         'resources' => ['Resource library', 'IT Wing', ['view', 'create', 'edit', 'delete']],
         'knowledge' => ['Knowledge base & fact checks', 'IT Wing', ['view', 'create', 'edit', 'delete']],
         'announcements' => ['Announcements', 'IT Wing', ['view', 'create', 'edit', 'delete']],
+        'updates' => ['Official daily updates', 'IT Wing', ['view', 'create', 'edit', 'delete']],
         'boards' => ['Forum boards', 'IT Wing', ['view', 'create', 'edit', 'delete']],
         'forum' => ['Forum moderation', 'IT Wing', ['view', 'edit', 'delete']],
         'suggestions' => ['Suggestions & feedback', 'IT Wing', ['view', 'edit', 'delete']],

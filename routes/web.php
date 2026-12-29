@@ -40,16 +40,17 @@ Route::prefix('portal')->name('portal.')->group(function () {
         Route::get('/', Portal\DashboardController::class)->name('dashboard');
 
         Route::get('library', [Portal\LibraryController::class, 'index'])->name('library');
+        Route::get('library/calendar', [Portal\LibraryController::class, 'calendar'])->name('library.calendar');
         Route::get('library/{resource}', [Portal\LibraryController::class, 'show'])->name('library.show');
         Route::get('library/{resource}/download', [Portal\LibraryController::class, 'download'])->name('library.download');
 
         Route::get('forum', [Portal\ForumController::class, 'index'])->name('forum');
+        Route::get('updates', [Portal\ForumController::class, 'updates'])->name('updates');
         Route::get('forum/new', [Portal\ForumController::class, 'create'])->name('forum.create');
         Route::post('forum', [Portal\ForumController::class, 'store'])->middleware('throttle:6,1')->name('forum.store');
         Route::get('forum/b/{board}', [Portal\ForumController::class, 'board'])->name('forum.board');
         Route::get('forum/t/{thread}', [Portal\ForumController::class, 'thread'])->name('forum.thread');
         Route::post('forum/t/{thread}/reply', [Portal\ForumController::class, 'reply'])->middleware('throttle:12,1')->name('forum.reply');
-        Route::post('forum/like/{type}/{id}', [Portal\ForumController::class, 'like'])->middleware('throttle:60,1')->whereIn('type', ['thread', 'reply'])->name('forum.like');
         Route::post('forum/flag/{type}/{id}', [Portal\ForumController::class, 'flag'])->middleware('throttle:10,1')->whereIn('type', ['thread', 'reply'])->name('forum.flag');
         Route::delete('forum/{type}/{id}', [Portal\ForumController::class, 'destroy'])->whereIn('type', ['thread', 'reply'])->name('forum.destroy');
         Route::post('forum/t/{thread}/moderate', [Portal\ForumController::class, 'moderate'])->name('forum.moderate');
@@ -109,6 +110,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('knowledge', Admin\KnowledgeController::class)->except('show')->parameters(['knowledge' => 'article']);
         Route::resource('announcements', Admin\AnnouncementController::class)->except('show');
         Route::resource('boards', Admin\BoardController::class)->except('show');
+        Route::resource('updates', Admin\UpdateController::class)->except('show')->parameters(['updates' => 'thread']);
         Route::get('forum', [Admin\ForumController::class, 'index'])->name('forum.index');
         Route::get('forum/{thread}', [Admin\ForumController::class, 'show'])->name('forum.show');
         Route::put('forum/{thread}', [Admin\ForumController::class, 'moderate'])->name('forum.moderate');

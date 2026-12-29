@@ -7,7 +7,12 @@
 
     /* ---------- header turns solid after scrolling past the hero ---------- */
     const header = $('.header');
-    const onScrollHeader = () => header && header.classList.toggle('solid', scrollY > 40);
+    // The page also gets "scrolled" so sticky bars (topic chips, tabs) follow the shorter solid header.
+    const onScrollHeader = () => {
+        const solid = scrollY > 40;
+        header && header.classList.toggle('solid', solid);
+        document.documentElement.classList.toggle('scrolled', solid);
+    };
     addEventListener('scroll', onScrollHeader, { passive: true });
     onScrollHeader();
 

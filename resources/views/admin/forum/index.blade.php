@@ -38,18 +38,17 @@
             <input type="search" name="q" value="{{ request('q') }}" placeholder="Search titles…"><button class="btn btn-light">Search</button>
         </form>
         <table>
-            <tr><th>Discussion</th><th>Board</th><th>By</th><th>Replies</th><th>Support</th><th>State</th><th></th></tr>
+            <tr><th>Discussion</th><th>Board</th><th>By</th><th>Comments</th><th>State</th><th></th></tr>
             @forelse($threads as $t)
                 <tr>
                     <td><b>{{ $t->title }}</b>@if($t->link_url)<br><small><a href="{{ $t->link_url }}" target="_blank" rel="noopener nofollow">{{ $t->platform[0] }} link ↗</a></small>@endif</td>
                     <td>{{ $t->board?->name }}</td>
-                    <td>{{ $t->cadre?->name ?? '—' }}<br><small>{{ $t->created_at->format('d M Y') }}</small></td>
+                    <td>{{ $t->cadre?->name ?? ($t->user ? $t->user->name.' (official)' : '—') }}<br><small>{{ $t->created_at->format('d M Y') }}</small></td>
                     <td>{{ $t->reply_count }}</td>
-                    <td>{{ $t->like_count }}</td>
                     <td>@if($t->is_pinned)<span class="pill gold">Pinned</span> @endif @if($t->is_locked)<span class="pill">Closed</span> @endif @if($t->is_hidden)<span class="pill off">Hidden</span> @endif @if($t->flags_count)<span class="pill off">⚑ {{ $t->flags_count }}</span>@endif</td>
                     <td class="actions"><a class="btn btn-light btn-sm" href="{{ route('admin.forum.show', $t) }}">Open</a></td>
                 </tr>
-            @empty <tr><td colspan="7" class="empty">No discussions.</td></tr>
+            @empty <tr><td colspan="6" class="empty">No discussions.</td></tr>
             @endforelse
         </table>
         {{ $threads->links() }}

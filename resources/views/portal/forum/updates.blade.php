@@ -1,0 +1,36 @@
+@extends('layouts.portal')
+@section('title', __('Official updates'))
+@section('heading', __('Official updates'))
+@section('sub', __('Daily updates from the NTK IT Wing. Read them, then discuss in the comments.'))
+
+@section('portal')
+@if($items->count())
+    <div class="timeline">
+        @foreach($items->groupBy(fn ($u) => $u->is_pinned ? 'pinned' : $u->created_at->toDateString()) as $key => $group)
+            <h2 class="tday">
+                @if($key === 'pinned')@icon('pinned') {{ __('Pinned') }}
+                @else
+                    @php($d = \Carbon\Carbon::parse($key))
+                    @icon('calendar') {{ $d->isToday() ? __('Today') : ($d->isYesterday() ? __('Yesterday') : $d->translatedFormat('j F Y, l')) }}
+                @endif
+            </h2>
+            @foreach($group as $u)
+                <article class="ucard">
+                    <header class="fmeta">@include('portal.partials.who', ['m' => $u])</header>
+                    <h3><a href="{{ route('portal.forum.thread', $u) }}">{{ $u->title }}</a></h3>
+                    @if($u->image_url)<a href="{{ route('portal.forum.thread', $u) }}"><img class="post-img" src="{{ $u->image_url }}" alt="" loading="lazy"></a>@endif
+                    <div class="pbody clamp">{!! nl2br(e(\Illuminate\Support\Str::limit($u->body, 700))) !!}</div>
+                    <div class="row-btns" style="margin-top:14px">
+                        @if($u->resource && $u->resource->visibleTo($cadre))<a class="btn btn-sm btn-line" href="{{ route('portal.library.show', $u->resource) }}">@icon('folder') {{ __('Open the resource') }}</a>@endif
+                        @if($u->link_url)<a class="btn btn-sm btn-line" href="{{ $u->link_url }}" target="_blank" rel="noopener">@icon('external') {{ __('Open link') }}</a>@endif
+                        <a class="btn btn-sm" href="{{ route('portal.forum.thread', $u) }}#reply-form">@icon('chat') {{ $u->reply_count ? trans_choice(':count comment|:count comments', $u->reply_count, ['count' => $u->reply_count]) : __('Comment') }}</a>
+                    </div>
+                </article>
+            @endforeach
+        @endforeach
+    </div>
+    {{ $items->links() }}
+@else
+    <div class="empty">@icon('mic'){{ __('No updates yet. The IT Wing posts here every day.') }}</div>
+@endif
+@endsection

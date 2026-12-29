@@ -17,6 +17,7 @@ class SetLocale
         }
         $locale = $request->session()->get('locale', 'ta');
         app()->setLocale(in_array($locale, ['ta', 'en']) ? $locale : 'ta');
+        \Carbon\Carbon::setLocale(app()->getLocale()); // dates and "2 hours ago" in the visitor's language
 
         return $next($request);
     }

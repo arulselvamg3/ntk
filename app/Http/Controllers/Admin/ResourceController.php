@@ -26,7 +26,7 @@ class ResourceController extends AdminController
     {
         $kind = array_key_exists((string) $request->kind, Portal::KINDS) ? $request->kind : 'video';
 
-        return view('admin.resources.form', ['item' => new Resource(['is_published' => true, 'kind' => $kind, 'min_level' => 'member']),
+        return view('admin.resources.form', ['item' => new Resource(['is_published' => true, 'kind' => $kind, 'min_level' => 'member', 'clip_date' => now()]),
             'categories' => Category::orderBy('sort_order')->get()]);
     }
 
@@ -75,6 +75,7 @@ class ResourceController extends AdminController
         $maxKb = (int) config('portal.max_upload_kb', 40960);
         $d = $request->validate([
             'kind' => ['required', Rule::in(array_keys(Portal::KINDS))],
+            'clip_date' => 'nullable|date',
             'title' => 'required|max:200', 'title_ta' => 'nullable|max:200', 'slug' => 'nullable|max:220',
             'category_id' => 'nullable|exists:categories,id',
             'description' => 'nullable', 'description_ta' => 'nullable',
@@ -89,6 +90,7 @@ class ResourceController extends AdminController
         $d['slug'] = $this->uniqueSlug(Resource::class, $d['slug'] ?? null, $d['title'], $r?->id);
         $d['thumbnail'] = $this->upload($request, 'thumbnail', 'resources', $r?->thumbnail);
         $d['is_published'] = $request->boolean('is_published');
+        $d['clip_date'] = $d['clip_date'] ?? ($r?->clip_date ?? now())->toDateString();
 
         // The file goes to the private disk; only the portal hands it out.
         if ($request->boolean('remove_file') && $r?->file_path) {

@@ -15,7 +15,7 @@ class ForumController extends AdminController
     {
         $view = in_array($request->view, ['flags', 'hidden'], true) ? $request->view : 'all';
 
-        $threads = ForumThread::with(['cadre', 'board'])->withCount(['flags' => fn ($q) => $q->open()])
+        $threads = ForumThread::with(['cadre', 'user', 'board'])->withCount(['flags' => fn ($q) => $q->open()])
             ->when($view === 'hidden', fn ($q) => $q->where('is_hidden', true))
             ->when($request->board, fn ($q, $b) => $q->where('board_id', $b))
             ->when($request->q, fn ($q, $s) => $q->where('title', 'like', "%{$s}%"))
@@ -33,8 +33,8 @@ class ForumController extends AdminController
     public function show(ForumThread $thread)
     {
         return view('admin.forum.show', [
-            'thread' => $thread->load(['cadre', 'board', 'resource', 'flags' => fn ($q) => $q->open()->with('cadre')]),
-            'replies' => $thread->replies()->with(['cadre', 'flags' => fn ($q) => $q->open()->with('cadre')])->oldest()->get(),
+            'thread' => $thread->load(['cadre', 'user', 'board', 'resource', 'flags' => fn ($q) => $q->open()->with('cadre')]),
+            'replies' => $thread->replies()->with(['cadre', 'parent.cadre', 'flags' => fn ($q) => $q->open()->with('cadre')])->oldest()->get(),
         ]);
     }
 

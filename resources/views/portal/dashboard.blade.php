@@ -17,6 +17,11 @@
     <div><span class="n">3</span><b>{{ __('Share') }}</b><small>{{ __('the published link in the forum and support others') }}</small></div>
 </div>
 
+@if($updates->count())
+    <div class="head-row"><h2 class="h-sec">@icon('mic') {{ __('Official updates') }}</h2><a class="more" href="{{ route('portal.updates') }}">{{ __('See all') }} @icon('arrow')</a></div>
+    <div class="feed compact">@foreach($updates as $t) @include('portal.partials.fcard') @endforeach</div>
+@endif
+
 @if($announcements->count())
     <h2 class="h-sec">@icon('mic') {{ __('From the IT Wing') }}</h2>
     <div class="notices">
@@ -35,14 +40,14 @@
 
 <div class="head-row"><h2 class="h-sec">@icon('folder') {{ __('New in the library') }}</h2><a class="more" href="{{ route('portal.library') }}">{{ __('See all') }} @icon('arrow')</a></div>
 @if($resources->count())
-    <div class="rgrid">@foreach($resources as $r) @include('portal.partials.rcard') @endforeach</div>
+    <div class="rgrid four">@foreach($resources as $r) @include('portal.partials.rcard') @endforeach</div>
 @else
     <div class="empty">@icon('folder'){{ __('The IT Wing has not added resources yet.') }}</div>
 @endif
 
-<div class="head-row"><h2 class="h-sec">@icon('people') {{ __('Fellow cadres') }} <small class="muted">({{ $cadreCount }})</small></h2><a class="more" href="{{ route('portal.cadres') }}">{{ __('See all') }} @icon('arrow')</a></div>
+<div class="head-row"><h2 class="h-sec">@icon('people') {{ __('Most active cadres') }} <small class="muted">({{ $cadreCount }})</small></h2><a class="more" href="{{ route('portal.cadres') }}">{{ __('See all') }} @icon('arrow')</a></div>
 @if($cadres->count())
-    <div class="cgrid">@foreach($cadres as $c) @include('portal.partials.cadre-card') @endforeach</div>
+    <div class="cgrid">@foreach($cadres as $c) @include('portal.partials.cadre-card', ['rank' => $loop->iteration]) @endforeach</div>
 @else
     <div class="empty">@icon('people'){{ __('Other verified cadres will appear here.') }}</div>
 @endif
@@ -51,7 +56,7 @@
     <div>
         <div class="head-row"><h2 class="h-sec">@icon('chat') {{ __('Latest in the forum') }}</h2><a class="more" href="{{ route('portal.forum.create') }}">@icon('upload') {{ __('Share your work') }}</a></div>
         @if($threads->count())
-            <div class="tlist">@foreach($threads as $t) @include('portal.partials.trow') @endforeach</div>
+            <div class="feed compact">@foreach($threads as $t) @include('portal.partials.fcard') @endforeach</div>
         @else
             <div class="empty">@icon('chat'){{ __('No discussions yet. Be the first to share!') }}</div>
         @endif

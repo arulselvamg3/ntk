@@ -10,7 +10,7 @@
                 <td>{{ $b->sort_order }}</td>
                 <td>@icon($b->icon) <b>{{ $b->name }}</b> @if($b->name_ta)<small>· {{ $b->name_ta }}</small>@endif<br><small>{{ $b->description }}</small></td>
                 <td>{{ $b->wants_link ? 'Yes' : 'No' }}</td>
-                <td>{{ $b->is_locked ? 'Moderators only' : 'Every cadre' }}</td>
+                <td>{{ $b->is_official ? 'IT Wing (Daily Updates)' : ($b->is_locked ? 'Moderators only' : 'Every cadre') }}</td>
                 <td>{{ $b->threads_count }}</td>
                 <td class="actions">
                     @allowed('boards.edit')<a class="btn btn-light btn-sm" href="{{ route('admin.boards.edit', $b) }}">Edit</a>@endallowed

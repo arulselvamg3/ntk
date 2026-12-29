@@ -1,7 +1,7 @@
 @extends('layouts.portal')
 @section('title', __('Cadres'))
 @section('heading', __('Fellow cadres'))
-@section('sub', __('Follow each other’s pages, share each other’s work and grow together.'))
+@section('sub', __('Most active in the forum first. Follow each other’s pages, share each other’s work and grow together.'))
 
 @section('portal')
 <div class="filterbar">
@@ -20,7 +20,7 @@
 </div>
 @if($items->count())
     <p class="muted small">{{ trans_choice(':count cadre|:count cadres', $items->total(), ['count' => $items->total()]) }}</p>
-    <div class="cgrid">@foreach($items as $c) @include('portal.partials.cadre-card') @endforeach</div>
+    <div class="cgrid">@foreach($items as $c) @include('portal.partials.cadre-card', ['rank' => $items->firstItem() + $loop->index]) @endforeach</div>
     {{ $items->links() }}
 @else
     <div class="empty">@icon('people'){{ __('Nothing here yet.') }}</div>

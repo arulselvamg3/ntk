@@ -6,9 +6,19 @@ use Illuminate\Database\Eloquent\Model;
 
 class ForumReply extends Model
 {
-    protected $fillable = ['thread_id', 'cadre_id', 'body', 'is_hidden', 'like_count'];
+    protected $fillable = ['thread_id', 'parent_id', 'cadre_id', 'body', 'is_hidden', 'removed_at'];
 
-    protected $casts = ['is_hidden' => 'boolean'];
+    protected $casts = ['is_hidden' => 'boolean', 'removed_at' => 'datetime'];
+
+    public function parent()
+    {
+        return $this->belongsTo(ForumReply::class, 'parent_id');
+    }
+
+    public function children()
+    {
+        return $this->hasMany(ForumReply::class, 'parent_id');
+    }
 
     public function thread()
     {
@@ -18,11 +28,6 @@ class ForumReply extends Model
     public function cadre()
     {
         return $this->belongsTo(Cadre::class);
-    }
-
-    public function likes()
-    {
-        return $this->morphMany(ForumLike::class, 'likeable');
     }
 
     public function flags()

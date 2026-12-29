@@ -15,7 +15,7 @@
             <tr>
                 <td title="{{ $log->created_at }}">{{ $log->created_at?->diffForHumans() }}</td>
                 <td>{{ $log->user?->name ?? $log->user_name ?? '—' }}</td>
-                <td><span class="act {{ \Illuminate\Support\Str::slug($log->action) }}">{{ $log->action }}</span></td>
+                <td><span class="act act-{{ \Illuminate\Support\Str::slug($log->action) }}">{{ $log->action }}</span></td>
                 <td>{{ $log->module ? \App\Support\Access::moduleLabel($log->module) : '—' }}</td>
                 <td>{{ $log->subject ?? '—' }}</td>
                 <td><small>{{ $log->ip }}</small></td>

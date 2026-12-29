@@ -12,11 +12,11 @@ class Resource extends Model
 {
     use HasTranslations;
 
-    protected $fillable = ['kind', 'title', 'title_ta', 'slug', 'category_id', 'description', 'description_ta', 'usage_notes',
+    protected $fillable = ['kind', 'clip_date', 'title', 'title_ta', 'slug', 'category_id', 'description', 'description_ta', 'usage_notes',
         'usage_notes_ta', 'sources', 'file_path', 'file_name', 'file_size', 'external_url', 'thumbnail', 'min_level',
         'is_published', 'created_by'];
 
-    protected $casts = ['is_published' => 'boolean'];
+    protected $casts = ['is_published' => 'boolean', 'clip_date' => 'date'];
 
     public function getRouteKeyName(): string
     {

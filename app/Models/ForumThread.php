@@ -8,8 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class ForumThread extends Model
 {
-    protected $fillable = ['board_id', 'cadre_id', 'resource_id', 'title', 'body', 'link_url', 'is_pinned', 'is_locked',
-        'is_hidden', 'reply_count', 'like_count', 'last_activity_at'];
+    protected $fillable = ['board_id', 'cadre_id', 'user_id', 'resource_id', 'title', 'body', 'link_url', 'image', 'is_pinned', 'is_locked',
+        'is_hidden', 'reply_count', 'last_activity_at'];
 
     protected $casts = ['is_pinned' => 'boolean', 'is_locked' => 'boolean', 'is_hidden' => 'boolean', 'last_activity_at' => 'datetime'];
 
@@ -23,6 +23,33 @@ class ForumThread extends Model
         return $this->belongsTo(Cadre::class);
     }
 
+    /** CMS author of an official update (cadre_id is empty then). */
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function isOfficial(): bool
+    {
+        return (bool) ($this->user_id || $this->board?->is_official);
+    }
+
+    public function getImageUrlAttribute(): ?string
+    {
+        return $this->image ? asset('storage/'.$this->image) : null;
+    }
+
+    /** Threads in community boards (not the official updates). */
+    public function scopeCommunity($q)
+    {
+        return $q->whereHas('board', fn ($b) => $b->where('is_official', false));
+    }
+
+    public function scopeOfficial($q)
+    {
+        return $q->whereHas('board', fn ($b) => $b->where('is_official', true));
+    }
+
     public function resource()
     {
         return $this->belongsTo(Resource::class);
@@ -31,11 +58,6 @@ class ForumThread extends Model
     public function replies()
     {
         return $this->hasMany(ForumReply::class, 'thread_id');
-    }
-
-    public function likes()
-    {
-        return $this->morphMany(ForumLike::class, 'likeable');
     }
 
     public function flags()
@@ -67,8 +89,9 @@ class ForumThread extends Model
     /** Refresh the cached reply count and activity time after a reply is added, hidden or removed. */
     public function touchActivity(): void
     {
-        $this->reply_count = $this->replies()->where('is_hidden', false)->count();
-        $this->last_activity_at = $this->replies()->where('is_hidden', false)->max('created_at') ?? $this->created_at;
+        $visible = $this->replies()->where('is_hidden', false)->whereNull('removed_at');
+        $this->reply_count = (clone $visible)->count();
+        $this->last_activity_at = $visible->max('created_at') ?? $this->created_at;
         $this->save();
     }
 }

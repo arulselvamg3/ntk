@@ -60,6 +60,7 @@ class BoardController extends AdminController
         $d['sort_order'] = (int) ($d['sort_order'] ?? 0);
         $d['wants_link'] = $request->boolean('wants_link');
         $d['is_locked'] = $request->boolean('is_locked');
+        $d['is_official'] = $request->boolean('is_official');
 
         return $d;
     }

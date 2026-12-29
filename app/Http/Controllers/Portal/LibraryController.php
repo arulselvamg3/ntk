@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Resource;
 use App\Models\ResourceDownload;
 use App\Support\Portal;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -23,11 +24,42 @@ class LibraryController extends Controller
             ->when($kind, fn ($q) => $q->where('kind', $kind))
             ->when($topic, fn ($q) => $q->where('category_id', $topic->id))
             ->when($request->q, fn ($q, $s) => $q->where(fn ($w) => $w->where('title', 'like', "%{$s}%")->orWhere('title_ta', 'like', "%{$s}%")))
-            ->latest()->paginate(18)->withQueryString();
+            ->orderByDesc('clip_date')->latest()->paginate(18)->withQueryString();
 
         return view('portal.library.index', [
             'items' => $items, 'kind' => $kind, 'topic' => $topic,
             'topics' => Category::orderBy('sort_order')->get(),
+            'kindCounts' => Resource::for($cadre)->selectRaw('kind, count(*) c')->groupBy('kind')->pluck('c', 'kind'),
+        ]);
+    }
+
+    /** Video calendar: a month of video clips by their date; pick a day to see that day's clips. */
+    public function calendar(Request $request)
+    {
+        $cadre = auth('cadre')->user();
+        $month = rescue(fn () => Carbon::createFromFormat('!Y-m', (string) $request->month), null, false) ?? now()->startOfMonth();
+        $month = $month->startOfMonth();
+        $kind = $request->kind === 'all' ? null : 'video';
+
+        $clips = Resource::for($cadre)->with('category')
+            ->when($kind, fn ($q) => $q->where('kind', $kind))
+            ->whereBetween('clip_date', [$month->toDateString(), $month->copy()->endOfMonth()->toDateString()])
+            ->orderBy('clip_date')->latest()->get();
+        $byDay = $clips->groupBy(fn ($r) => $r->clip_date->toDateString());
+
+        // Selected day: the one asked for, else today (if it has clips), else the latest day with clips this month.
+        $day = rescue(fn () => Carbon::createFromFormat('!Y-m-d', (string) $request->day), null, false);
+        if (! $day || ! $day->isSameMonth($month)) {
+            $day = $byDay->has(now()->toDateString()) ? now()->startOfDay() : ($byDay->keys()->last() ? Carbon::parse($byDay->keys()->last()) : null);
+        }
+
+        // Months that have clips, for quick jumping.
+        $months = Resource::for($cadre)->when($kind, fn ($q) => $q->where('kind', $kind))->whereNotNull('clip_date')
+            ->selectRaw("DATE_FORMAT(clip_date, '%Y-%m') m, count(*) c")->groupBy('m')->orderByDesc('m')->take(18)->pluck('c', 'm');
+
+        return view('portal.library.calendar', [
+            'month' => $month, 'day' => $day, 'byDay' => $byDay, 'kind' => $kind, 'months' => $months,
+            'dayClips' => $day ? $byDay->get($day->toDateString(), collect()) : collect(),
         ]);
     }
 

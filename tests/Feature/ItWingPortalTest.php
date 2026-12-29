@@ -115,7 +115,7 @@ class ItWingPortalTest extends TestCase
         $this->get('/portal/library/raw-footage/download')->assertRedirect('https://drive.google.com/x');
     }
 
-    public function test_forum_share_reply_support_flag_and_moderation(): void
+    public function test_forum_share_reply_flag_and_moderation(): void
     {
         $alice = $this->cadre(['name' => 'Alice']);
         $bob = $this->cadre(['name' => 'Bob']);
@@ -137,8 +137,7 @@ class ItWingPortalTest extends TestCase
 
         $this->actingAs($bob, 'cadre')->post("/portal/forum/t/{$t->id}/reply", ['body' => 'Great work!'])->assertRedirect();
         $this->assertSame(1, $t->fresh()->reply_count);
-        $this->postJson("/portal/forum/like/thread/{$t->id}")->assertJson(['count' => 1, 'liked' => true]);
-        $this->postJson("/portal/forum/like/thread/{$t->id}")->assertJson(['count' => 0, 'liked' => false]);
+        $this->assertFalse(\Illuminate\Support\Facades\Route::has('portal.forum.like'), 'likes are gone: discussion only');
         $this->post("/portal/forum/flag/thread/{$t->id}", ['reason' => 'Wrong figure'])->assertRedirect();
         $this->assertDatabaseCount('forum_flags', 1);
 
@@ -160,6 +159,106 @@ class ItWingPortalTest extends TestCase
         $this->assertNotNull(\App\Models\ForumFlag::first()->resolved_at);
         $this->get('/admin/cadres/create')->assertForbidden();
         $this->get('/admin/reports')->assertForbidden();
+    }
+
+    public function test_comments_are_threaded_and_removing_a_parent_keeps_the_conversation(): void
+    {
+        $this->withSession(['locale' => 'en']);
+        $alice = $this->cadre(['name' => 'Alice']);
+        $bob = $this->cadre(['name' => 'Bob']);
+        $board = ForumBoard::firstWhere('slug', 'feedback');
+        $t = ForumThread::create(['board_id' => $board->id, 'cadre_id' => $alice->id, 'title' => 'Poster check', 'body' => 'Please review', 'last_activity_at' => now()]);
+        $other = ForumThread::create(['board_id' => $board->id, 'cadre_id' => $alice->id, 'title' => 'Other', 'body' => 'x', 'last_activity_at' => now()]);
+
+        $this->actingAs($bob, 'cadre')->post("/portal/forum/t/{$t->id}/reply", ['body' => 'Top level comment'])->assertRedirect();
+        $top = \App\Models\ForumReply::firstWhere('body', 'Top level comment');
+        $this->actingAs($alice, 'cadre')->post("/portal/forum/t/{$t->id}/reply", ['body' => 'Answer to Bob', 'parent_id' => $top->id])->assertRedirect();
+        $child = \App\Models\ForumReply::firstWhere('body', 'Answer to Bob');
+        $this->assertSame($top->id, $child->parent_id);
+        $this->post("/portal/forum/t/{$t->id}/reply", ['body' => 'Deeper reply', 'parent_id' => $child->id])->assertRedirect();
+        $this->assertSame(3, $t->fresh()->reply_count);
+
+        // A parent from another discussion is refused
+        $this->post("/portal/forum/t/{$other->id}/reply", ['body' => 'Sneaky', 'parent_id' => $top->id])->assertSessionHasErrors('parent_id');
+
+        $this->get("/portal/forum/t/{$t->id}?reply={$top->id}")->assertOk()
+            ->assertSeeInOrder(['Top level comment', 'Answer to Bob', 'Deeper reply'])->assertSee('Replying to');
+
+        // Bob removes his comment: it has replies, so it becomes a placeholder and the replies stay
+        $this->actingAs($bob, 'cadre')->delete("/portal/forum/reply/{$top->id}")->assertRedirect();
+        $this->assertNotNull($top->fresh()->removed_at);
+        $this->get("/portal/forum/t/{$t->id}")->assertSee('This comment was removed by its author.')
+            ->assertDontSee('Top level comment')->assertSee('Answer to Bob');
+        $this->assertSame(2, $t->fresh()->reply_count);
+
+        // A leaf comment is deleted outright
+        $this->actingAs($alice, 'cadre')->delete('/portal/forum/reply/'.\App\Models\ForumReply::firstWhere('body', 'Deeper reply')->id);
+        $this->assertDatabaseMissing('forum_replies', ['body' => 'Deeper reply']);
+    }
+
+    public function test_official_updates_are_posted_by_the_it_wing_and_discussed_by_cadres(): void
+    {
+        $this->withSession(['locale' => 'en']);
+        $official = ForumBoard::firstWhere('slug', 'official-updates');
+        $this->assertTrue($official->is_official);
+        $c = $this->cadre(['level' => 'moderator']);
+
+        // Not even moderators can post into the official board
+        $this->actingAs($c, 'cadre')->post('/portal/forum', ['board_id' => $official->id, 'title' => 'Fake notice', 'body' => 'Some text'])->assertForbidden();
+        $this->get('/portal/forum/new')->assertOk()->assertDontSee('value="'.$official->id.'"', false);
+
+        $staff = $this->staff('IT Wing Coordinator');
+        $this->actingAs($staff, 'web')->get('/admin/updates/create')->assertOk();
+        $this->post('/admin/updates', ['board_id' => $official->id, 'title' => 'Share the rally clip today', 'body' => 'Post it with #NTK', 'is_pinned' => '1'])
+            ->assertRedirect(route('admin.updates.index'));
+        $u = ForumThread::firstWhere('title', 'Share the rally clip today');
+        $this->assertSame($staff->id, $u->user_id);
+        $this->assertNull($u->cadre_id);
+        // Only official boards are accepted
+        $this->post('/admin/updates', ['board_id' => ForumBoard::firstWhere('slug', 'feedback')->id, 'title' => 'x', 'body' => 'y'])->assertSessionHasErrors('board_id');
+
+        $this->actingAs($c, 'cadre')->get('/portal/updates')->assertOk()->assertSee('Share the rally clip today')->assertSee('NTK IT Wing');
+        $this->get('/portal/forum')->assertOk()->assertDontSee('<h3>Share the rally clip today', false);
+        $this->get('/portal')->assertSee('Share the rally clip today');
+        $this->post("/portal/forum/t/{$u->id}/reply", ['body' => 'Done in Madurai!'])->assertRedirect();
+        $this->assertSame(1, $u->fresh()->reply_count);
+        $this->delete("/portal/forum/thread/{$u->id}")->assertForbidden();
+
+        // A role without updates.* cannot manage them
+        $this->actingAs($this->staff('Forum Moderator'), 'web')->get('/admin/updates')->assertForbidden();
+    }
+
+    public function test_video_calendar_groups_clips_by_their_day(): void
+    {
+        $this->withSession(['locale' => 'en']);
+        $c = $this->cadre();
+        Resource::create(['kind' => 'video', 'title' => 'Rally speech', 'slug' => 'rally', 'external_url' => 'https://x.test/1', 'clip_date' => '2026-11-05']);
+        Resource::create(['kind' => 'video', 'title' => 'Press meet', 'slug' => 'press', 'external_url' => 'https://x.test/2', 'clip_date' => '2026-11-05']);
+        Resource::create(['kind' => 'video', 'title' => 'Farmers meet', 'slug' => 'farmers', 'external_url' => 'https://x.test/3', 'clip_date' => '2026-11-20']);
+        Resource::create(['kind' => 'image', 'title' => 'Poster art', 'slug' => 'poster', 'external_url' => 'https://x.test/4', 'clip_date' => '2026-11-05']);
+
+        $this->actingAs($c, 'cadre');
+        $this->get('/portal/library/calendar?month=2026-11&day=2026-11-05')->assertOk()
+            ->assertSee('November 2026')->assertSee('Rally speech')->assertSee('Press meet')
+            ->assertDontSee('Farmers meet')->assertDontSee('Poster art');
+        $this->get('/portal/library/calendar?month=2026-11&day=2026-11-05&kind=all')->assertSee('Poster art');
+        $this->get('/portal/library/calendar?month=2026-11&day=2026-11-20')->assertSee('Farmers meet')->assertDontSee('Rally speech');
+        $this->get('/portal/library/calendar?month=garbage')->assertOk();
+    }
+
+    public function test_cadres_are_ranked_by_forum_posts(): void
+    {
+        $board = ForumBoard::firstWhere('slug', 'feedback');
+        $quiet = $this->cadre(['name' => 'Quiet One']);
+        $busy = $this->cadre(['name' => 'Busy Bee']);
+        $t = ForumThread::create(['board_id' => $board->id, 'cadre_id' => $busy->id, 'title' => 'A', 'body' => 'b', 'last_activity_at' => now()]);
+        \App\Models\ForumReply::create(['thread_id' => $t->id, 'cadre_id' => $busy->id, 'body' => 'more']);
+        \App\Models\ForumReply::create(['thread_id' => $t->id, 'cadre_id' => $busy->id, 'body' => 'hidden one', 'is_hidden' => true]);
+
+        $ranked = Cadre::withPostCount()->get();
+        $this->assertSame('Busy Bee', $ranked->first()->name);
+        $this->assertSame(2, (int) $ranked->first()->posts_count, 'hidden replies do not count');
+        $this->actingAs($quiet, 'cadre')->get('/portal/cadres')->assertOk()->assertSeeInOrder(['Busy Bee', 'Quiet One']);
     }
 
     public function test_locked_board_is_for_moderators_only(): void
@@ -209,6 +308,8 @@ class ItWingPortalTest extends TestCase
         $t->replies()->create(['cadre_id' => $c->id, 'body' => 'Reply']);
         $s = Suggestion::create(['cadre_id' => $c->id, 'subject' => 'S', 'message' => 'Message text']);
         $ann = \App\Models\Announcement::create(['title' => 'Notice', 'resource_id' => $r->id, 'is_pinned' => true]);
+        $up = ForumThread::create(['board_id' => ForumBoard::firstWhere('slug', 'official-updates')->id, 'user_id' => $admin->id, 'title' => 'Daily task', 'body' => 'Do this', 'is_pinned' => true, 'last_activity_at' => now()]);
+        $up->replies()->create(['cadre_id' => $c->id, 'body' => 'Done']);
 
         $this->actingAs($admin, 'web');
         foreach (['/admin', '/admin/cadres', '/admin/cadres/create', "/admin/cadres/{$c->id}/edit", '/admin/cadres/export', '/admin/resources',
@@ -216,14 +317,16 @@ class ItWingPortalTest extends TestCase
             '/admin/knowledge/water/edit', '/admin/announcements', '/admin/announcements/create', "/admin/announcements/{$ann->id}/edit",
             '/admin/boards', '/admin/boards/create', '/admin/boards/share-your-work/edit', '/admin/forum', '/admin/forum?view=flags',
             '/admin/forum?view=hidden', "/admin/forum/{$t->id}", '/admin/suggestions', "/admin/suggestions/{$s->id}", '/admin/reports',
-            '/admin/reports?days=365', '/admin/roles/create'] as $url) {
+            '/admin/reports?days=365', '/admin/roles/create', '/admin/updates', '/admin/updates/create', "/admin/updates/{$up->id}/edit",
+            "/admin/forum/{$up->id}", '/admin/activity'] as $url) {
             $this->get($url)->assertOk();
         }
 
         $this->actingAs($c, 'cadre');
         foreach (['/portal', '/portal/library', '/portal/library?kind=video&q=man', '/portal/library/manifesto', '/portal/forum', '/portal/forum?mine=1',
             '/portal/forum/b/share-your-work', '/portal/forum/new?board=feedback&resource='.$r->id, "/portal/forum/t/{$t->id}", '/portal/suggestions',
-            '/portal/profile', '/knowledge', '/knowledge?type=solution', '/knowledge/water', '/'] as $url) {
+            '/portal/profile', '/portal/updates', "/portal/forum/t/{$up->id}", '/portal/library/calendar', '/portal/library/calendar?kind=all',
+            '/portal/cadres', '/knowledge', '/knowledge?type=solution', '/knowledge/water', '/'] as $url) {
             $this->get($url)->assertOk();
         }
 

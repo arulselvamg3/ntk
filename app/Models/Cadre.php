@@ -48,6 +48,15 @@ class Cadre extends Authenticatable
         return $this->hasMany(ResourceDownload::class);
     }
 
+    /** Adds posts_count = discussions started + comments written, and orders by it (most active first). */
+    public function scopeWithPostCount($q)
+    {
+        $posts = '(select count(*) from forum_threads where forum_threads.cadre_id = cadres.id and forum_threads.is_hidden = 0)'
+            .' + (select count(*) from forum_replies where forum_replies.cadre_id = cadres.id and forum_replies.is_hidden = 0 and forum_replies.removed_at is null)';
+
+        return $q->select('cadres.*')->selectRaw("$posts as posts_count")->orderByDesc('posts_count')->orderBy('name');
+    }
+
     public function isVerified(): bool
     {
         return $this->status === 'verified';

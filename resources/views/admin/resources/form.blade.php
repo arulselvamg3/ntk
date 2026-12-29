@@ -34,6 +34,8 @@
             <label class="check"><input type="checkbox" name="is_published" value="1" @checked(old('is_published', $item->is_published))> Published</label>
             <div class="field"><label>Type *</label>
                 <select name="kind">@foreach(\App\Support\Portal::KINDS as $k => [$v])<option value="{{ $k }}" @selected(old('kind', $item->kind) === $k)>{{ $v }}</option>@endforeach</select></div>
+            <div class="field"><label>Date of the clip *</label><input type="date" name="clip_date" value="{{ old('clip_date', $item->clip_date?->format('Y-m-d')) }}" required>
+                <div class="hint">The day of the speech / event. Puts the clip on that day in the portal's video calendar.</div></div>
             <div class="field"><label>Topic</label>
                 <select name="category_id"><option value="">— None —</option>@foreach($categories as $c)<option value="{{ $c->id }}" @selected(old('category_id', $item->category_id) == $c->id)>{{ $c->name }}</option>@endforeach</select></div>
             <div class="field"><label>Who can see it *</label>

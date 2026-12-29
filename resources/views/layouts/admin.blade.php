@@ -38,6 +38,7 @@
             ['admin.cadres.index', 'people', 'Cadres', 'cadres.view', 'admin.cadres.*', $pendingCadres ?: null],
             ['admin.resources.index', 'folder', 'Resource Library', 'resources.view', 'admin.resources.*', null],
             ['admin.knowledge.index', 'shield', 'Facts & Knowledge', 'knowledge.view', 'admin.knowledge.*', null],
+            ['admin.updates.index', 'calendar', 'Daily Updates', 'updates.view', 'admin.updates.*', null],
             ['admin.announcements.index', 'mic', 'Announcements', 'announcements.view', 'admin.announcements.*', null],
             ['admin.forum.index', 'chat', 'Forum', 'forum.view', 'admin.forum.*', $openFlags ?: null],
             ['admin.boards.index', 'tag', 'Forum Boards', 'boards.view', 'admin.boards.*', null],

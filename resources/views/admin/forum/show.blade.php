@@ -5,7 +5,8 @@
 <div class="form-grid">
     <div>
         <div class="box post-box">
-            <div class="post-head"><b>{{ $thread->cadre?->name ?? 'Former member' }}</b> <small>· {{ $thread->board->name }} · {{ $thread->created_at->format('d M Y, H:i') }}</small></div>
+            <div class="post-head"><b>{{ $thread->cadre?->name ?? ($thread->user ? $thread->user->name.' (official)' : 'Former member') }}</b> <small>· {{ $thread->board->name }} · {{ $thread->created_at->format('d M Y, H:i') }}</small></div>
+            @if($thread->image_url)<img class="preview" src="{{ $thread->image_url }}" alt="">@endif
             @if($thread->link_url)<p><a href="{{ $thread->link_url }}" target="_blank" rel="noopener nofollow">{{ $thread->link_url }} ↗</a></p>@endif
             <div>{!! nl2br(e($thread->body)) !!}</div>
             @if($thread->resource)<p class="hint">Made from: {{ $thread->resource->title }}</p>@endif
@@ -14,7 +15,7 @@
         <h2 style="margin:22px 0 12px;font-size:1.05rem">{{ $replies->count() }} replies</h2>
         @foreach($replies as $r)
             <div class="box post-box {{ $r->is_hidden ? 'is-hidden' : '' }}" id="r{{ $r->id }}">
-                <div class="post-head"><b>{{ $r->cadre?->name ?? 'Former member' }}</b> <small>· {{ $r->created_at->format('d M Y, H:i') }}</small> @if($r->is_hidden)<span class="pill off">Hidden</span>@endif</div>
+                <div class="post-head"><b>{{ $r->cadre?->name ?? 'Former member' }}</b> <small>· {{ $r->created_at->format('d M Y, H:i') }}@if($r->parent) · replying to {{ $r->parent->cadre?->name ?? 'a comment' }}@endif</small> @if($r->is_hidden)<span class="pill off">Hidden</span>@endif @if($r->removed_at)<span class="pill">Removed by author</span>@endif</div>
                 <div>{!! nl2br(e($r->body)) !!}</div>
                 @foreach($r->flags as $f)<div class="flag-note">⚑ {{ $f->cadre?->name ?? 'Someone' }}: {{ $f->reason }}</div>@endforeach
                 <div class="actions" style="justify-content:flex-start;margin-top:10px">

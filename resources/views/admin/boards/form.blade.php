@@ -23,6 +23,7 @@
         <div class="box">
             <label class="check"><input type="checkbox" name="wants_link" value="1" @checked(old('wants_link', $item->wants_link))> Ask for the published link</label>
             <label class="check"><input type="checkbox" name="is_locked" value="1" @checked(old('is_locked', $item->is_locked))> Only moderators can start discussions</label>
+            <label class="check"><input type="checkbox" name="is_official" value="1" @checked(old('is_official', $item->is_official))> Official updates (posted from the CMS only)</label>
             <div class="field"><label>Order</label><input type="number" name="sort_order" value="{{ old('sort_order', $item->sort_order) }}" min="0"></div>
             <div class="field"><label>Slug</label><input type="text" name="slug" value="{{ old('slug', $item->slug) }}"></div>
             <button class="btn btn-red">Save board</button> <a class="btn btn-light" href="{{ route('admin.boards.index') }}">Cancel</a>
