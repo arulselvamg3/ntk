@@ -17,7 +17,7 @@
     </div>
 </section>
 
-<section class="section" style="padding-top:40px">
+<section class="section" style="padding-top:24px">
     <div class="container detail">
         <article>
             <button class="player" style="background-image:url('{{ $video->thumb_url }}')" data-video="{{ $video->youtube_id }}" data-title="{{ $video->tr('title') }}" aria-label="{{ __('Play video') }}">

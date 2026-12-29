@@ -9,7 +9,7 @@
     </div>
 </section>
 
-<section class="section" style="padding-top:44px">
+<section class="section" style="padding-top:24px">
     <div class="container">
         <div class="filterbar">
             <div class="chips">

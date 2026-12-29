@@ -31,7 +31,7 @@
 </div>
 @if($scheme->audio)<audio id="scheme-audio" src="{{ $scheme->audio_url }}" preload="none"></audio>@endif
 
-<section class="section" style="padding-top:48px">
+<section class="section" style="padding-top:24px">
     <div class="container detail">
         <article id="listen-text">
             @if($scheme->embed_url)

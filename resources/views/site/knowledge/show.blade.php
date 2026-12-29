@@ -18,7 +18,7 @@
         <a class="abtn share" href="https://wa.me/?text={{ urlencode($article->tr('title').' — '.url()->current()) }}" target="_blank" rel="noopener"><span class="ic">@icon('whatsapp')</span>{{ __('Share on WhatsApp') }}</a>
     </div>
 </div>
-<section class="section" style="padding-top:48px">
+<section class="section" style="padding-top:24px">
     <div class="container detail">
         <div id="kb-text">
             @if($article->type === 'factcheck')

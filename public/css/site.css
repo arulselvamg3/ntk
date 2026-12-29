@@ -1169,3 +1169,19 @@ dl.meta dd { margin: 0; font-weight: 700; min-width: 0; }
 .quote-band blockquote { margin: 0 auto 12px; max-width: 34em; font-family: var(--display); font-weight: 700; font-size: clamp(1.2rem, 2.2vw, 1.7rem); line-height: 1.5; color: var(--ink); }
 .quote-band .by { margin: 0; color: var(--ink-3); font-size: .95rem; }
 .quote-band .by b { color: var(--red); }
+
+/* video card labels: undo the small portal .tag box */
+.reel .thumb .tag { display: inline-block; width: auto; height: auto; place-items: initial; vertical-align: baseline; white-space: nowrap; line-height: 1.5; }
+
+/* ---------- page heads: one slim band (title + one short line) ---------- */
+.phead, .phead.slim { padding: calc(var(--header) + 12px) 0 16px; }
+.phead h1, .phead.slim h1 { font-size: clamp(1.35rem, 2.2vw, 1.75rem); line-height: 1.25; margin-bottom: 2px; }
+.phead .sub { font-size: .92rem; line-height: 1.45; color: rgba(255,255,255,.7); }
+.phead .badge { margin-bottom: 6px; padding: 3px 12px 3px 3px; }
+.phead .badge .ic { width: 26px; height: 26px; }
+.psec { padding-top: 24px; }
+@media (max-width: 980px) {
+    .phead, .phead.slim { padding: calc(var(--header) + 8px) 0 12px; }
+    .phead h1, .phead.slim h1 { font-size: 1.3rem; }
+    .phead .sub { font-size: .85rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+}

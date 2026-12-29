@@ -8,7 +8,7 @@
         <p class="sub">{{ $album->description ?? __('Moments from meetings, campaigns and our work across Tamil Nadu.') }}</p>
     </div>
 </section>
-<section class="section" style="padding-top:44px">
+<section class="section" style="padding-top:24px">
     <div class="container">
         @if($albums->count())
             <div class="chips" style="margin-bottom:28px">

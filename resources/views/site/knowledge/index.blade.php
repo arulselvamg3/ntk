@@ -9,7 +9,7 @@
         <p class="sub">{{ __('Our ideology, governance models and solutions — with facts and sources you can check yourself. Think, question, verify.') }}</p>
     </div>
 </section>
-<section class="section" style="padding-top:44px">
+<section class="section" style="padding-top:24px">
     <div class="container">
         <div class="filterbar">
             <div class="row">
