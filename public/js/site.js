@@ -200,7 +200,7 @@
             const w = box.width, h = road.scrollHeight;
             svg.setAttribute('width', w); svg.setAttribute('height', h);
             const wide = innerWidth > 980;
-            const sway = wide ? 64 : 8; // stays inside the middle column so the road never runs under a card
+            const sway = wide ? 0 : 8; // desktop: straight road behind the full-width stop cards
             const marks = stops.map((s) => {
                 const r = $('.milestone', s).getBoundingClientRect();
                 return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2 };
@@ -235,11 +235,18 @@
             if (targetY >= samples[samples.length - 1].y) pt = samples[samples.length - 1];
             glow.style.strokeDashoffset = total - pt.l;
             traveller.style.transform = `translate(${pt.x}px, ${pt.y}px)`;
+            // Spotlight: the stop whose card is closest to the middle of the screen (and visible) is brought forward
+            let spot = null, best = Infinity;
             stops.forEach((s) => {
                 const y = +s.dataset.y;
                 s.classList.toggle('reached', pt.y >= y - 4);
                 s.classList.toggle('near', targetY + innerHeight * 0.5 >= y);
+                const r = $('.card', s).getBoundingClientRect();
+                const d = Math.abs(r.top + r.height / 2 - innerHeight * 0.52);
+                if (r.bottom > innerHeight * 0.2 && r.top < innerHeight * 0.8 && d < best) { best = d; spot = s; }
             });
+            stops.forEach((s) => s.classList.toggle('spot', s === spot));
+            road.classList.toggle('has-spot', !!spot);
         };
 
         let ticking = false;
