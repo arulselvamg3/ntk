@@ -40,7 +40,10 @@ return [
 
         'public' => [
             'driver' => 'local',
-            'root' => storage_path('app/public'),
+            // Saved straight into public/storage so uploads show on hosts without SSH,
+            // where `php artisan storage:link` can't be run (e.g. InfinityFree).
+            // Locally public/storage may be the usual link to storage/app/public: same folder either way.
+            'root' => public_path('storage'),
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
             'throw' => false,
