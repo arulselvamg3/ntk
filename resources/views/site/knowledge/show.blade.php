@@ -15,7 +15,7 @@
 <div class="actbar">
     <div class="container">
         <button class="abtn listen" data-listen="kb-text" data-stop="{{ __('Stop') }}" data-unsupported="{{ __('Sorry, your phone cannot read aloud.') }}"><span class="ic">@icon('listen')</span><span class="lbl">{{ __('Listen') }}</span></button>
-        <a class="abtn share" href="https://wa.me/?text={{ urlencode($article->tr('title').' — '.url()->current()) }}" target="_blank" rel="noopener"><span class="ic">@icon('whatsapp')</span>{{ __('Share on WhatsApp') }}</a>
+        <a class="abtn share" href="https://wa.me/?text={{ urlencode($article->tr('title')."\n".url()->current()) }}" target="_blank" rel="noopener"><span class="ic">@icon('whatsapp')</span>{{ __('Share on WhatsApp') }}</a>
     </div>
 </div>
 <section class="section" style="padding-top:24px">
@@ -38,7 +38,7 @@
             @if($article->tr('body'))<div class="prose" style="margin-top:32px">{!! $article->tr('body') !!}</div>@endif
 
             @if($article->source_list)
-                <h2 class="h-sec">@icon('read') {{ __('Sources — check them yourself') }}</h2>
+                <h2 class="h-sec">@icon('read') {{ __('Sources you can check') }}</h2>
                 @include('portal.partials.sources', ['sources' => $article->source_list])
             @endif
         </div>

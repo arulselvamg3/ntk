@@ -24,7 +24,7 @@
                 <span class="playbtn"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
             </button>
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px">
-                <a class="abtn share" data-share href="https://wa.me/?text={{ urlencode($video->tr('title').' — '.url()->current()) }}" target="_blank" rel="noopener"><span class="ic">@icon('whatsapp')</span>{{ __('Share on WhatsApp') }}</a>
+                <a class="abtn share" data-share href="https://wa.me/?text={{ urlencode($video->tr('title')."\n".url()->current()) }}" target="_blank" rel="noopener"><span class="ic">@icon('whatsapp')</span>{{ __('Share on WhatsApp') }}</a>
             </div>
             @if(count($video->trLines('solutions')))
                 <h2 class="h-sec">@icon('check') {{ __('Solutions in this video') }}</h2>

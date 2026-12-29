@@ -26,7 +26,7 @@
         @else
             <a class="abtn read" href="#read"><span class="ic">@icon('read')</span>{{ __('Read') }}</a>
         @endif
-        <a class="abtn share" data-share href="https://wa.me/?text={{ urlencode($scheme->tr('title').' — '.url()->current()) }}" target="_blank" rel="noopener"><span class="ic">@icon('whatsapp')</span>{{ __('Share') }}</a>
+        <a class="abtn share" data-share href="https://wa.me/?text={{ urlencode($scheme->tr('title')."\n".url()->current()) }}" target="_blank" rel="noopener"><span class="ic">@icon('whatsapp')</span>{{ __('Share') }}</a>
     </div>
 </div>
 @if($scheme->audio)<audio id="scheme-audio" src="{{ $scheme->audio_url }}" preload="none"></audio>@endif
@@ -99,7 +99,7 @@
             <div class="panel red">
                 <h3>@icon('hand') {{ __('Support this scheme') }}</h3>
                 <p>{{ __('Share it with your family and friends and help it reach every village.') }}</p>
-                <a class="btn btn-gold" href="https://wa.me/?text={{ urlencode($scheme->tr('title').' — '.url()->current()) }}" target="_blank" rel="noopener">@icon('whatsapp') {{ __('Share on WhatsApp') }}</a>
+                <a class="btn btn-gold" href="https://wa.me/?text={{ urlencode($scheme->tr('title')."\n".url()->current()) }}" target="_blank" rel="noopener">@icon('whatsapp') {{ __('Share on WhatsApp') }}</a>
             </div>
         </aside>
     </div>

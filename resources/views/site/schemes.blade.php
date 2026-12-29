@@ -5,7 +5,7 @@
 <section class="phead">
     <div class="container rise">
         <h1>{{ __('Our schemes') }}</h1>
-        <p class="sub">{{ __('Pick a topic, or pick who you are — we will show the schemes made for you.') }}</p>
+        <p class="sub">{{ __('Pick a topic, or pick who you are. We will show the schemes made for you.') }}</p>
     </div>
 </section>
 

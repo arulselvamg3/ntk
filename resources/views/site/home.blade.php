@@ -66,14 +66,6 @@
 {{-- ============ THE ROAD: scroll to travel through every topic ============ --}}
 <section class="section road-section" id="road">
     <div class="container">
-        <div class="head" data-reveal style="justify-content:center;text-align:center">
-            <div>
-                <span class="eyebrow">{{ __('The journey') }}</span>
-                <h2>{{ __('Scroll down the road. Stop where it matters to you.') }}</h2>
-                <p style="margin-inline:auto">{{ __('Every stop is a part of life — water, farming, schools, health. Tap play to watch, or open it to see every scheme.') }}</p>
-            </div>
-        </div>
-
         <div class="road">
             <svg class="road-svg" aria-hidden="true">
                 <defs><linearGradient id="roadGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb400"/><stop offset=".5" stop-color="#e3241b"/><stop offset="1" stop-color="#18a04f"/></linearGradient></defs>
@@ -191,7 +183,7 @@
         <div data-reveal>
             <span class="eyebrow">{{ __('Election day') }}</span>
             <h2>{{ __('Look for this symbol. Press the button next to it.') }}</h2>
-            <p>{{ __('Our symbol is the Farmer. Remember the picture — it is all you need on voting day.') }}</p>
+            <p>{{ __('Our symbol is the Farmer. Remember the picture. It is all you need on voting day.') }}</p>
             <ol class="steps">
                 <li><span class="n">1</span><b>{{ __('Go to your booth') }}</b><small>{{ __('Carry your voter ID card') }}</small></li>
                 <li><span class="n">2</span><b>{{ __('Find the Farmer') }}</b><small>{{ __('Look for this picture on the machine') }}</small></li>

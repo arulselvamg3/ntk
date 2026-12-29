@@ -152,7 +152,7 @@ html.scrolled .page-tabs, html.scrolled .actbar { top: calc(var(--header) - 10px
 .head p { margin: 12px 0 0; color: var(--ink-2); font-size: 1.1rem; max-width: 36em; }
 .section.dark .head p { color: rgba(255,255,255,.65); }
 .eyebrow { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; font-weight: 700; font-size: .9rem; letter-spacing: .04em; color: var(--red); text-transform: uppercase; }
-.eyebrow::before { content: ""; width: 26px; height: 3px; border-radius: 3px; background: currentColor; }
+.eyebrow::before { content: none; }
 .section.dark .eyebrow { color: var(--gold); }
 
 /* ---------- THE ROAD ---------- */

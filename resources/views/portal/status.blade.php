@@ -16,7 +16,7 @@
             <span class="big">@icon($tone[0])</span>
             <h2>{{ __($cadre->status_label) }}</h2>
             @if($cadre->status === 'pending')
-                <p>{{ __('Thank you for registering. The IT Wing will check your details and open the portal for you. This usually takes a day or two — someone may call you on :phone.', ['phone' => $cadre->phone]) }}</p>
+                <p>{{ __('Thank you for registering. The IT Wing will check your details and open the portal for you. This usually takes a day or two. Someone may call you on :phone.', ['phone' => $cadre->phone]) }}</p>
             @elseif($cadre->status === 'rejected')
                 <p>{{ __('We could not approve your registration.') }}</p>
             @else

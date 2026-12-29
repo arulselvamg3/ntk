@@ -1,12 +1,12 @@
 @extends('layouts.site')
 @section('title', __('Facts & policy'))
-@section('description', __('Our ideology, governance models and solutions — with facts and sources you can check yourself.'))
+@section('description', __('Our ideology, governance models and solutions, with facts and sources you can check yourself.'))
 
 @section('content')
 <section class="phead" style="--c:#0f8b8d">
     <div class="container rise">
         <h1>{{ __('Facts & policy') }}</h1>
-        <p class="sub">{{ __('Our ideology, governance models and solutions — with facts and sources you can check yourself. Think, question, verify.') }}</p>
+        <p class="sub">{{ __('Our ideology, governance models and solutions, with facts and sources you can check yourself.') }}</p>
     </div>
 </section>
 <section class="section" style="padding-top:24px">

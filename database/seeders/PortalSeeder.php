@@ -16,7 +16,7 @@ class PortalSeeder extends Seeder
             ['share-your-work', 'Share your work', 'உங்கள் படைப்புகள்', 'Post the link to a reel, short or post you published.', 'நீங்கள் வெளியிட்ட ரீல், ஷார்ட்ஸ் அல்லது பதிவின் இணைப்பைப் பகிருங்கள்.', 'film', true],
             ['feedback', 'Ask for feedback', 'கருத்து கேளுங்கள்', 'Share a draft and ask others how to make it better.', 'உங்கள் வரைவைப் பகிர்ந்து, அதை மேம்படுத்த மற்றவர்களிடம் கருத்து கேளுங்கள்.', 'chat', false],
             ['ideas', 'Ideas & content plans', 'யோசனைகள் & திட்டங்கள்', 'Topics, formats and campaigns we can make together.', 'நாம் சேர்ந்து உருவாக்கக்கூடிய தலைப்புகள், வடிவங்கள், பரப்புரைகள்.', 'bulb', false],
-            ['help', 'Questions & help', 'கேள்விகள் & உதவி', 'Editing, tools, facts — ask and help each other.', 'எடிட்டிங், கருவிகள், தகவல்கள் — கேளுங்கள், ஒருவருக்கொருவர் உதவுங்கள்.', 'info', false],
+            ['help', 'Questions & help', 'கேள்விகள் & உதவி', 'Editing, tools, facts. Ask and help each other.', 'எடிட்டிங், கருவிகள், தகவல்கள். கேளுங்கள், ஒருவருக்கொருவர் உதவுங்கள்.', 'info', false],
         ];
         foreach ($boards as $i => [$slug, $name, $nameTa, $desc, $descTa, $icon, $wantsLink]) {
             ForumBoard::firstOrCreate(['slug' => $slug], [

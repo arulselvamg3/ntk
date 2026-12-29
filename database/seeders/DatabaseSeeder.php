@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * Starter content — everything is editable from the admin panel.
+ * Starter content. Everything is editable from the admin panel.
  * Scheme wording is a summary of press reports on the 2026 manifesto:
  * check it against the official manifesto before going live.
  */
@@ -71,14 +71,14 @@ class DatabaseSeeder extends Seeder
                 'ஏரி, குளம், கால்வாய், ஆறு அனைத்தும் தூர்வாரி பாதுகாக்கப்படும். ஒவ்வொரு ஊருக்கும் குடிக்கவும் உழவுக்கும் நீர் கிடைக்கும்.',
                 "Lakes and ponds cleaned and deepened\nEncroachments on water bodies removed\nGroundwater raised in every district",
                 "ஏரி, குளங்கள் தூர்வாரப்படும்\nநீர்நிலை ஆக்கிரமிப்புகள் அகற்றப்படும்\nஒவ்வொரு மாவட்டத்திலும் நிலத்தடி நீர் உயரும்"],
-            ['Water & Environment', 'Free Drinking Water — No Sale of Water', 'இலவசக் குடிநீர் — நீர் விற்பனைக்குத் தடை', true, 'families,women,elderly',
+            ['Water & Environment', 'Free Drinking Water: No Sale of Water', 'இலவசக் குடிநீர்: நீர் விற்பனைக்குத் தடை', true, 'families,women,elderly',
                 'Water is a right, not a product. Safe drinking water will be free for every home, and selling drinking water will be stopped.',
                 'நீர் ஒரு உரிமை, விற்பனைப் பொருள் அல்ல. ஒவ்வொரு வீட்டுக்கும் பாதுகாப்பான குடிநீர் இலவசம்; குடிநீர் விற்பனை நிறுத்தப்படும்.',
                 "Safe drinking water free for every home\nNo more buying water cans\nPublic water points in towns and villages",
                 "ஒவ்வொரு வீட்டுக்கும் இலவசப் பாதுகாப்பான குடிநீர்\nஇனி தண்ணீர் கேன் வாங்கத் தேவையில்லை\nஊர்தோறும் பொதுக் குடிநீர் மையங்கள்"],
             ['Education', 'Free Education for All', 'அனைவருக்கும் இலவசக் கல்வி', true, 'students,families,youth',
-                'Good education, free of cost, from school to college — no child will stop studying because of money.',
-                'பள்ளி முதல் கல்லூரி வரை தரமான கல்வி இலவசம் — பணம் இல்லாததால் எந்தக் குழந்தையும் படிப்பை நிறுத்தக் கூடாது.',
+                'Good education, free of cost, from school to college. No child will stop studying because of money.',
+                'பள்ளி முதல் கல்லூரி வரை தரமான கல்வி இலவசம். பணம் இல்லாததால் எந்தக் குழந்தையும் படிப்பை நிறுத்தக் கூடாது.',
                 "No fees, from school to college\nBetter government schools and colleges\nLearning rooted in Tamil",
                 "பள்ளி முதல் கல்லூரி வரை கட்டணம் இல்லை\nஅரசுப் பள்ளிகள், கல்லூரிகள் மேம்படும்\nதமிழ் வழிக் கல்விக்கு முன்னுரிமை"],
             ['Health', 'Free Healthcare for All', 'அனைவருக்கும் இலவச மருத்துவம்', true, 'families,elderly,women,workers',
@@ -97,13 +97,13 @@ class DatabaseSeeder extends Seeder
                 "Better travel for villages\nLow fares for workers and students\nMore trade for local markets",
                 "கிராமங்களுக்கு நல்ல போக்குவரத்து\nதொழிலாளர், மாணவர்களுக்குக் குறைந்த கட்டணம்\nஉள்ளூர் வணிகம் பெருகும்"],
             ['Industry & Jobs', 'Zero-Waste Industries', 'கழிவில்லாத் தொழிற்சாலைகள்', false, 'youth,workers',
-                'Industries that turn waste into resources, with strict checks — jobs for our youth without harming our land and health.',
-                'கழிவை வளமாக மாற்றும் தொழிற்சாலைகள், கடுமையான கண்காணிப்புடன் — நிலத்தையும் உடல்நலத்தையும் கெடுக்காமல் இளைஞர்களுக்கு வேலை.',
+                'Industries that turn waste into resources, with strict checks. Jobs for our youth without harming our land and health.',
+                'கழிவை வளமாக மாற்றும் தொழிற்சாலைகள், கடுமையான கண்காணிப்புடன். நிலத்தையும் உடல்நலத்தையும் கெடுக்காமல் இளைஞர்களுக்கு வேலை.',
                 "Waste turned into resources\nRegular pollution checks on factories\nGreen jobs for local youth",
                 "கழிவு வளமாக மாற்றப்படும்\nதொழிற்சாலைகளுக்கு முறையான மாசுக் கண்காணிப்பு\nஉள்ளூர் இளைஞர்களுக்குப் பசுமை வேலைகள்"],
             ['Governance', 'Supreme Court Bench in Tamil Nadu', 'தமிழ்நாட்டில் உச்சநீதிமன்றக் கிளை', false, 'families',
                 'A bench of the Supreme Court in Tamil Nadu, so justice is closer and cheaper for our people.',
-                'தமிழ்நாட்டில் உச்சநீதிமன்றக் கிளை — நம் மக்களுக்கு நீதி அருகிலும் குறைந்த செலவிலும் கிடைக்கும்.',
+                'தமிழ்நாட்டில் உச்சநீதிமன்றக் கிளை. நம் மக்களுக்கு நீதி அருகிலும் குறைந்த செலவிலும் கிடைக்கும்.',
                 "Faster, cheaper access to justice\nNo long trips to Delhi",
                 "விரைவான, செலவு குறைந்த நீதி\nடெல்லிக்கு நீண்ட பயணம் தேவையில்லை"],
         ];
