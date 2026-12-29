@@ -17,42 +17,44 @@
     $openFlags = $me->canAccess('forum.view') ? \App\Models\ForumFlag::whereNull('resolved_at')->count() : 0;
     $newSuggestions = $me->canAccess('suggestions.view') ? \App\Models\Suggestion::where('status', 'new')->count() : 0;
 
-    // Sidebar menu: [group => [[route, icon, label, permission, active-pattern, badge]]]. Items the role cannot open are left out.
+    // Sidebar menu, grouped by job: [key => [label, icon, [[route, icon, label, permission, active-pattern, badge]]]].
+    // Items the role cannot open are left out; empty groups are hidden.
     $menu = [
-        '' => [
-            ['admin.dashboard', 'grid', 'Dashboard', null, 'admin.dashboard', null],
-        ],
-        'Content' => [
+        'site' => ['Website pages', 'home', [
             ['admin.schemes.index', 'scroll', 'Schemes', 'schemes.view', 'admin.schemes.*', null],
             ['admin.categories.index', 'tag', 'Topics', 'categories.view', 'admin.categories.*', null],
+            ['admin.leaders.index', 'people', 'Leaders', 'leaders.view', 'admin.leaders.*', null],
+            ['admin.pages.index', 'read', 'CMS Pages', 'pages.view', 'admin.pages.*', null],
+        ]],
+        'media' => ['Photos & videos', 'film', [
             ['admin.videos.index', 'play', 'Videos & Speeches', 'videos.view', 'admin.videos.*', null],
             ['admin.gallery.index', 'image', 'Gallery Photos', 'gallery.view', 'admin.gallery.*', null],
             ['admin.albums.index', 'folder', 'Albums', 'albums.view', 'admin.albums.*', null],
-            ['admin.pages.index', 'read', 'CMS Pages', 'pages.view', 'admin.pages.*', null],
-            ['admin.leaders.index', 'people', 'Leaders', 'leaders.view', 'admin.leaders.*', null],
-        ],
-        'People' => [
-            ['admin.messages.index', 'mail', 'Messages & Joins', 'messages.view', 'admin.messages.*', $unreadCount ?: null],
-        ],
-        'IT Wing portal' => [
-            ['admin.cadres.index', 'people', 'Cadres', 'cadres.view', 'admin.cadres.*', $pendingCadres ?: null],
-            ['admin.resources.index', 'folder', 'Resource Library', 'resources.view', 'admin.resources.*', null],
-            ['admin.knowledge.index', 'shield', 'Facts & Knowledge', 'knowledge.view', 'admin.knowledge.*', null],
-            ['admin.updates.index', 'calendar', 'Daily Updates', 'updates.view', 'admin.updates.*', null],
-            ['admin.announcements.index', 'mic', 'Announcements', 'announcements.view', 'admin.announcements.*', null],
-            ['admin.forum.index', 'chat', 'Forum', 'forum.view', 'admin.forum.*', $openFlags ?: null],
-            ['admin.boards.index', 'tag', 'Forum Boards', 'boards.view', 'admin.boards.*', null],
+        ]],
+        'inbox' => ['Inbox', 'mail', [
+            ['admin.messages.index', 'mail', 'Messages & Join requests', 'messages.view', 'admin.messages.*', $unreadCount ?: null],
+        ]],
+        'cadres' => ['Cadres & forum', 'people', [
+            ['admin.cadres.index', 'user', 'Cadres', 'cadres.view', 'admin.cadres.*', $pendingCadres ?: null],
+            ['admin.forum.index', 'chat', 'Forum discussions', 'forum.view', 'admin.forum.*', $openFlags ?: null],
+            ['admin.boards.index', 'tag', 'Forum boards', 'boards.view', 'admin.boards.*', null],
             ['admin.suggestions.index', 'bulb', 'Suggestions', 'suggestions.view', 'admin.suggestions.*', $newSuggestions ?: null],
-            ['admin.reports', 'grid', 'Portal Reports', 'reports.view', 'admin.reports', null],
-        ],
-        'Access control' => [
+        ]],
+        'itwing' => ['IT Wing content', 'mic', [
+            ['admin.updates.index', 'calendar', 'Daily updates', 'updates.view', 'admin.updates.*', null],
+            ['admin.announcements.index', 'mic', 'Announcements', 'announcements.view', 'admin.announcements.*', null],
+            ['admin.resources.index', 'folder', 'Resource library', 'resources.view', 'admin.resources.*', null],
+            ['admin.knowledge.index', 'shield', 'Facts & knowledge', 'knowledge.view', 'admin.knowledge.*', null],
+        ]],
+        'reports' => ['Reports', 'grid', [
+            ['admin.reports', 'grid', 'Portal reports', 'reports.view', 'admin.reports', null],
+            ['admin.activity', 'clock', 'Activity log', 'activity.view', 'admin.activity', null],
+        ]],
+        'settings' => ['Settings & access', 'gear', [
+            ['admin.settings', 'gear', 'Site settings', 'settings.view', 'admin.settings', null],
             ['admin.users.index', 'user', 'Users', 'users.view', 'admin.users.*', null],
-            ['admin.roles.index', 'shield', 'Roles & Permissions', 'roles.view', 'admin.roles.*', null],
-            ['admin.activity', 'clock', 'Activity Log', 'activity.view', 'admin.activity', null],
-        ],
-        'System' => [
-            ['admin.settings', 'gear', 'Site Settings', 'settings.view', 'admin.settings', null],
-        ],
+            ['admin.roles.index', 'shield', 'Roles & permissions', 'roles.view', 'admin.roles.*', null],
+        ]],
     ];
 @endphp
 <div class="scrim" id="scrim"></div>
@@ -67,17 +69,25 @@
         </div>
 
         <nav class="side-nav">
-            @foreach($menu as $group => $items)
+            <label class="side-find">@icon('search')<input type="search" placeholder="Find a menu…" aria-label="Find a menu" data-side-find></label>
+            <a href="{{ route('admin.dashboard') }}" class="solo {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">@icon('grid')<span>Dashboard</span></a>
+            @foreach($menu as $key => [$glabel, $gicon, $items])
                 @php($items = array_filter($items, fn ($i) => $me->canAccess($i[3])))
-                @if($items)
-                    @if($group)<h6>{{ $group }}</h6>@endif
-                    @foreach($items as [$route, $icon, $label, $perm, $match, $badge])
-                        <a href="{{ route($route) }}" class="{{ request()->routeIs($match) ? 'active' : '' }}">
-                            @icon($icon)<span>{{ $label }}</span>@if($badge)<em class="badge">{{ $badge }}</em>@endif
-                        </a>
-                    @endforeach
-                @endif
+                @continue(! $items)
+                @php($here = collect($items)->contains(fn ($i) => request()->routeIs($i[4])))
+                @php($sum = collect($items)->sum(fn ($i) => (int) $i[5]))
+                <details class="grp {{ $here ? 'here' : '' }}" data-grp="{{ $key }}" @if($here) open @endif>
+                    <summary>@icon($gicon)<span>{{ $glabel }}</span>@if($sum)<em class="badge gsum">{{ $sum }}</em>@endif @icon('down')</summary>
+                    <div class="grp-items">
+                        @foreach($items as [$route, $icon, $label, $perm, $match, $badge])
+                            <a href="{{ route($route) }}" class="{{ request()->routeIs($match) ? 'active' : '' }}">
+                                @icon($icon)<span>{{ $label }}</span>@if($badge)<em class="badge">{{ $badge }}</em>@endif
+                            </a>
+                        @endforeach
+                    </div>
+                </details>
             @endforeach
+            <p class="side-none" hidden>No menu matches.</p>
         </nav>
 
         <div class="side-foot">
@@ -123,6 +133,32 @@
     document.querySelector('[data-side-close]')?.addEventListener('click', () => set(false));
     scrim.addEventListener('click', () => set(false));
     addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+})();
+// Sidebar groups: remember which are open; the group of the current page is always open. Filter box finds a menu.
+(() => {
+    const KEY = 'ntk-admin-groups', groups = [...document.querySelectorAll('.side-nav .grp')];
+    let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+    groups.forEach(g => {
+        if (!g.classList.contains('here') && saved[g.dataset.grp]) g.open = true;
+        g.addEventListener('toggle', () => { if (find.value) return; saved[g.dataset.grp] = g.open; localStorage.setItem(KEY, JSON.stringify(saved)); });
+    });
+    const find = document.querySelector('[data-side-find]'), none = document.querySelector('.side-none');
+    const state = new Map(groups.map(g => [g, g.open]));
+    find?.addEventListener('input', () => {
+        const q = find.value.trim().toLowerCase();
+        let hits = 0;
+        groups.forEach(g => {
+            if (!q) { g.hidden = false; g.open = state.get(g); g.querySelectorAll('a').forEach(a => a.hidden = false); return; }
+            const gl = g.querySelector('summary span').textContent.toLowerCase().includes(q);
+            let n = 0;
+            g.querySelectorAll('.grp-items a').forEach(a => { const ok = gl || a.textContent.toLowerCase().includes(q); a.hidden = !ok; n += ok; });
+            g.hidden = !n; if (n) g.open = true; hits += n;
+        });
+        const dash = document.querySelector('.side-nav .solo'); dash.hidden = q && !'dashboard'.includes(q); hits += dash.hidden ? 0 : 1;
+        none.hidden = !q || hits > 0;
+    });
+    find?.addEventListener('focus', () => groups.forEach(g => state.set(g, g.open)));
+    find?.addEventListener('keydown', e => { if (e.key === 'Enter') { const a = [...document.querySelectorAll('.side-nav a')].find(a => !a.hidden && !a.closest('[hidden]')); if (a) location.href = a.href; } if (e.key === 'Escape') { find.value = ''; find.dispatchEvent(new Event('input')); } });
 })();
 // Confirm destructive actions
 document.querySelectorAll('form[data-confirm]').forEach(f => f.addEventListener('submit', e => { if (!confirm(f.dataset.confirm)) e.preventDefault(); }));

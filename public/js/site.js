@@ -196,11 +196,15 @@
         };
 
         const build = () => {
+            // lock each stop's height so projecting its card (absolute, full width) never moves the page
+            stops.forEach((s) => { s.classList.remove('spot'); s.style.height = ''; });
+            road.classList.remove('has-spot');
+            stops.forEach((s) => { s.style.height = s.offsetHeight + 'px'; });
             const box = road.getBoundingClientRect();
             const w = box.width, h = road.scrollHeight;
             svg.setAttribute('width', w); svg.setAttribute('height', h);
             const wide = innerWidth > 980;
-            const sway = wide ? 0 : 8; // desktop: straight road behind the full-width stop cards
+            const sway = wide ? 64 : 8; // stays inside the middle column so the road never runs under a card
             const marks = stops.map((s) => {
                 const r = $('.milestone', s).getBoundingClientRect();
                 return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2 };
@@ -235,17 +239,24 @@
             if (targetY >= samples[samples.length - 1].y) pt = samples[samples.length - 1];
             glow.style.strokeDashoffset = total - pt.l;
             traveller.style.transform = `translate(${pt.x}px, ${pt.y}px)`;
-            // Spotlight: the stop whose card is closest to the middle of the screen (and visible) is brought forward
-            let spot = null, best = Infinity;
+            // Spotlight: from the moment the traveller reaches a stop until you scroll past that stop's box
+            let spot = null;
             stops.forEach((s) => {
                 const y = +s.dataset.y;
                 s.classList.toggle('reached', pt.y >= y - 4);
                 s.classList.toggle('near', targetY + innerHeight * 0.5 >= y);
-                const r = $('.card', s).getBoundingClientRect();
-                const d = Math.abs(r.top + r.height / 2 - innerHeight * 0.52);
-                if (r.bottom > innerHeight * 0.2 && r.top < innerHeight * 0.8 && d < best) { best = d; spot = s; }
+                if (!spot && targetY >= y && targetY < s.offsetTop + s.offsetHeight) spot = s;
             });
-            stops.forEach((s) => s.classList.toggle('spot', s === spot));
+            stops.forEach((s) => { if (s !== spot) s.classList.remove('spot'); });
+            if (spot) {
+                spot.classList.add('spot');
+                // keep the projected card centred in the visible area, within its stop
+                const sr = spot.getBoundingClientRect(), ch = $('.card', spot).offsetHeight;
+                const header = $('.header')?.offsetHeight || 0;
+                let top = (header + innerHeight) / 2 - sr.top - ch / 2;
+                const lo = Math.min(0, sr.height - ch), hi = Math.max(0, sr.height - ch);
+                spot.style.setProperty('--py', Math.round(Math.max(lo, Math.min(hi, top))) + 'px');
+            }
             road.classList.toggle('has-spot', !!spot);
         };
 
