@@ -163,10 +163,57 @@
 })();
 // Confirm destructive actions
 document.querySelectorAll('form[data-confirm]').forEach(f => f.addEventListener('submit', e => { if (!confirm(f.dataset.confirm)) e.preventDefault(); }));
-// Live image preview for file inputs
-document.querySelectorAll('input[type=file][data-preview]').forEach(inp => inp.addEventListener('change', () => {
-    const img = document.getElementById(inp.dataset.preview);
-    if (img && inp.files[0]) { img.src = URL.createObjectURL(inp.files[0]); img.style.display = 'block'; }
+// Photos: shrink big camera photos in the browser before upload (a 6 MB phone photo becomes a few hundred KB),
+// so saving is quick on slow connections and hosting. Then show the preview.
+(() => {
+    const MAX = 1920, Q = 0.85;
+    const shrink = (file) => new Promise((done) => {
+        if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 350 * 1024) return done(file);
+        const url = URL.createObjectURL(file), img = new Image();
+        img.onerror = () => { URL.revokeObjectURL(url); done(file); };
+        img.onload = () => {
+            URL.revokeObjectURL(url);
+            const k = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            const type = file.type === 'image/png' ? 'image/png' : 'image/jpeg'; // PNG keeps its transparency (logos)
+            c.toBlob((b) => {
+                if (!b || b.size >= file.size) return done(file);
+                const name = type === 'image/jpeg' ? file.name.replace(/\.(png|webp|jpe?g)$/i, '') + '.jpg' : file.name;
+                done(new File([b], name, { type, lastModified: Date.now() }));
+            }, type, Q);
+        };
+        img.src = url;
+    });
+    document.querySelectorAll('input[type=file][accept^="image"]').forEach((inp) => inp.addEventListener('change', async () => {
+        const form = inp.form, files = [...inp.files];
+        if (!files.length) return;
+        form?.classList.add('preparing');
+        try {
+            const out = await Promise.all(files.map(shrink));
+            if (out.some((f, i) => f !== files[i]) && window.DataTransfer) {
+                const dt = new DataTransfer(); out.forEach((f) => dt.items.add(f)); inp.files = dt.files;
+            }
+        } catch (e) { /* keep the original files */ }
+        form?.classList.remove('preparing');
+        const img = inp.dataset.preview && document.getElementById(inp.dataset.preview);
+        if (img && inp.files[0]) { img.src = URL.createObjectURL(inp.files[0]); img.style.display = 'block'; }
+    }));
+})();
+// Saving: show that the form is being sent and stop double clicks
+document.querySelectorAll('.main form[method=post], .main form[method=POST]').forEach((f) => f.addEventListener('submit', (e) => {
+    if (e.defaultPrevented) return;
+    if (f.classList.contains('preparing')) { e.preventDefault(); return; } // a photo is still being prepared
+    if (f.classList.contains('saving')) { e.preventDefault(); return; }
+    f.classList.add('saving');
+    const btn = e.submitter || f.querySelector('button[type=submit], button:not([type])');
+    if (btn && btn.closest('form') === f) setTimeout(() => { btn.dataset.label = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spin"></span> ' + (f.enctype === 'multipart/form-data' && [...f.querySelectorAll('input[type=file]')].some(i => i.files.length) ? 'Uploading…' : 'Saving…'); }, 0);
+}));
+// coming back with the browser's Back button: make the buttons usable again
+addEventListener('pageshow', () => document.querySelectorAll('form.saving').forEach((f) => {
+    f.classList.remove('saving');
+    f.querySelectorAll('button[data-label]').forEach((b) => { b.disabled = false; b.innerHTML = b.dataset.label; });
 }));
 </script>
 @stack('scripts')

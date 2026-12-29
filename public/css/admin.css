@@ -265,3 +265,10 @@ table.bars .bar { display: block; height: 10px; border-radius: 99px; background:
 .check.big input { width: 20px; height: 20px; }
 .check .pill { margin-left: auto; }
 .mailerr { margin-top: 4px; color: #9b1c1c; font-size: .8rem; word-break: break-word; }
+
+/* form being sent / photo being prepared */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { display: inline-block; width: 14px; height: 14px; margin-right: 2px; vertical-align: -2px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
+form.saving button[disabled] { opacity: .85; cursor: progress; }
+form.preparing button[type=submit], form.preparing button:not([type]) { opacity: .6; pointer-events: none; }
+form.preparing input[type=file] + *, form.preparing input[type=file] { cursor: progress; }
