@@ -55,6 +55,8 @@ Route::prefix('portal')->name('portal.')->group(function () {
         Route::post('forum/t/{thread}/moderate', [Portal\ForumController::class, 'moderate'])->name('forum.moderate');
         Route::post('forum/r/{reply}/hide', [Portal\ForumController::class, 'hideReply'])->name('forum.reply.hide');
 
+        Route::get('cadres', [Portal\CadreController::class, 'index'])->name('cadres');
+
         Route::get('suggestions', [Portal\SuggestionController::class, 'index'])->name('suggestions');
         Route::post('suggestions', [Portal\SuggestionController::class, 'store'])->middleware('throttle:5,10')->name('suggestions.store');
 

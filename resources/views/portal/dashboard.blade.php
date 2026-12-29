@@ -40,6 +40,13 @@
     <div class="empty">@icon('folder'){{ __('The IT Wing has not added resources yet.') }}</div>
 @endif
 
+<div class="head-row"><h2 class="h-sec">@icon('people') {{ __('Fellow cadres') }} <small class="muted">({{ $cadreCount }})</small></h2><a class="more" href="{{ route('portal.cadres') }}">{{ __('See all') }} @icon('arrow')</a></div>
+@if($cadres->count())
+    <div class="cgrid">@foreach($cadres as $c) @include('portal.partials.cadre-card') @endforeach</div>
+@else
+    <div class="empty">@icon('people'){{ __('Other verified cadres will appear here.') }}</div>
+@endif
+
 <div class="pgrid">
     <div>
         <div class="head-row"><h2 class="h-sec">@icon('chat') {{ __('Latest in the forum') }}</h2><a class="more" href="{{ route('portal.forum.create') }}">@icon('upload') {{ __('Share your work') }}</a></div>

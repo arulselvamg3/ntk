@@ -154,7 +154,7 @@
     "Audio": "ஒலி",
     "Back to the library": "களஞ்சியத்திற்குத் திரும்பு",
     "Being reviewed": "பரிசீலனையில்",
-    "Cadres": "உறவுகள் மட்டும்",
+    "Cadres": "உறவுகள்",
     "Cancel": "ரத்து",
     "Change password": "கடவுச்சொல்லை மாற்று",
     "Checked": "சரிபார்த்த நாள்",
@@ -383,5 +383,15 @@
     "Viluppuram": "விழுப்புரம்",
     "Virudhunagar": "விருதுநகர்",
     "Puducherry": "புதுச்சேரி",
-    "Outside Tamil Nadu": "தமிழ்நாட்டுக்கு வெளியே"
+    "Outside Tamil Nadu": "தமிழ்நாட்டுக்கு வெளியே",
+    "Fellow cadres": "சக உறவுகள்",
+    "Follow each other’s pages, share each other’s work and grow together.": "ஒருவர் பக்கத்தை ஒருவர் பின்தொடருங்கள், ஒருவர் படைப்பை ஒருவர் பகிருங்கள், சேர்ந்து வளருங்கள்.",
+    "Everyone": "அனைவரும்",
+    "With social media pages": "சமூக ஊடகப் பக்கம் உள்ளவர்கள்",
+    "Search by name": "பெயரால் தேடுங்கள்",
+    ":count cadre|:count cadres": ":count உறவு|:count உறவுகள்",
+    "No links yet": "இணைப்புகள் இல்லை",
+    "you": "நீங்கள்",
+    "Add or change your own links in": "உங்கள் இணைப்புகளைச் சேர்க்க / மாற்ற:",
+    "Other verified cadres will appear here.": "சரிபார்க்கப்பட்ட மற்ற உறவுகள் இங்கே தெரிவார்கள்."
 }

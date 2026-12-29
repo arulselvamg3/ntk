@@ -232,6 +232,22 @@ class ItWingPortalTest extends TestCase
         $this->get('/portal/register')->assertOk();
     }
 
+    public function test_fellow_cadres_list_shows_only_names_and_social_links(): void
+    {
+        $me = $this->cadre(['name' => 'Arul']);
+        $this->cadre(['name' => 'Selvi', 'phone' => '9222222222', 'email' => 'selvi@test.local',
+            'socials' => ['instagram' => 'https://instagram.com/selvi', 'x' => 'javascript:alert(1)']]);
+        $this->cadre(['name' => 'Waiting Person', 'status' => 'pending']);
+
+        $page = $this->actingAs($me, 'cadre')->get('/portal/cadres')->assertOk()
+            ->assertSee('Selvi')->assertSee('https://instagram.com/selvi')
+            ->assertDontSee('9222222222')->assertDontSee('selvi@test.local')->assertDontSee('Waiting Person');
+        $this->assertStringNotContainsString('javascript:alert', $page->getContent());
+
+        $this->get('/portal/cadres?social=1')->assertSee('Selvi')->assertDontSee('Arul</b> <small class="muted">', false); // no social links, so my own card is filtered out
+        $this->get('/portal')->assertSee('Selvi')->assertSee('https://instagram.com/selvi');
+    }
+
     public function test_profile_update_and_password_change(): void
     {
         $c = $this->cadre(['phone' => '9111111111']);

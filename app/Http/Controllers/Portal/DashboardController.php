@@ -18,6 +18,9 @@ class DashboardController extends Controller
             'announcements' => Announcement::published()->with('resource')->orderByDesc('is_pinned')->latest()->take(4)->get(),
             'resources' => Resource::for($cadre)->latest()->take(6)->get(),
             'threads' => ForumThread::visible()->with(['cadre', 'board'])->latest('last_activity_at')->take(6)->get(),
+            'cadres' => \App\Models\Cadre::where('status', 'verified')->where('id', '!=', $cadre->id)
+                ->latest('verified_at')->take(8)->get(['id', 'name', 'socials', 'level']),
+            'cadreCount' => \App\Models\Cadre::where('status', 'verified')->count(),
             'facts' => KbArticle::published()->latest('updated_at')->take(4)->get(),
             'mine' => [
                 'threads' => $cadre->threads()->count(),

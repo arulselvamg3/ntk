@@ -10,6 +10,7 @@
         ['portal.library', 'folder', __('Library'), 'portal.library*'],
         ['knowledge.index', 'shield', __('Facts & policy'), 'knowledge.*'],
         ['portal.forum', 'chat', __('Forum'), 'portal.forum*'],
+        ['portal.cadres', 'people', __('Cadres'), 'portal.cadres'],
         ['portal.suggestions', 'bulb', __('Suggestions'), 'portal.suggestions*'],
         ['portal.profile', 'user', __('Profile'), 'portal.profile*'],
     ];
