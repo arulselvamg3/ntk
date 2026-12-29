@@ -98,8 +98,8 @@
             @endif
             <div class="panel red">
                 <h3>@icon('hand') {{ __('Support this scheme') }}</h3>
-                <p>{{ __('Join us and help bring it to every village.') }}</p>
-                <a class="btn btn-gold" href="{{ route('join') }}">{{ __('Join NTK') }}</a>
+                <p>{{ __('Share it with your family and friends and help it reach every village.') }}</p>
+                <a class="btn btn-gold" href="https://wa.me/?text={{ urlencode($scheme->tr('title').' — '.url()->current()) }}" target="_blank" rel="noopener">@icon('whatsapp') {{ __('Share on WhatsApp') }}</a>
             </div>
         </aside>
     </div>

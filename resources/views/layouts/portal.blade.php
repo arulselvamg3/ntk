@@ -18,11 +18,6 @@
 @endphp
 <section class="phead slim" style="--c:#0f8b8d">
     <div class="container rise">
-        <div class="p-who">
-            <span class="avatar">{{ $me->initial }}</span>
-            <span><b>{{ $me->name }}</b> @include('portal.partials.level', ['c' => $me])<small>{{ __('IT Wing portal') }}@if($me->district) · {{ $me->district }}@endif</small></span>
-            <form method="post" action="{{ route('portal.logout') }}" class="p-out">@csrf<button class="tool" type="submit">@icon('logout') <span>{{ __('Sign out') }}</span></button></form>
-        </div>
         <h1>@yield('heading')</h1>
         @hasSection('sub')<p class="sub">@yield('sub')</p>@endif
     </div>

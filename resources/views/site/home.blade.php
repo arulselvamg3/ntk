@@ -10,7 +10,7 @@
             <p class="lead">{{ site_text('hero_subtitle', __('Simple videos and pictures that explain what we will do for you, your family and your village.')) }}</p>
             <div class="hero-cta">
                 @if($featured)
-                    <button class="btn btn-gold" data-video="{{ $featured->youtube_id }}" data-title="{{ $featured->tr('title') }}">
+                    <button class="btn btn-gold" data-hero-watch data-video="{{ $featured->youtube_id }}" data-title="{{ $featured->tr('title') }}">
                         <svg class="i" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg> {{ __('Watch now') }}
                     </button>
                     <a href="#road" class="btn btn-glass">{{ __('See the schemes') }} @icon('arrow')</a>
@@ -22,10 +22,26 @@
 
         <div class="hero-media">
             @if($featured)
-                <button class="screen" style="background-image:url('{{ $featured->thumb_url }}')" data-video="{{ $featured->youtube_id }}" data-title="{{ $featured->tr('title') }}" aria-label="{{ __('Play video') }}: {{ $featured->tr('title') }}">
-                    <span class="playbtn"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
-                    <span class="cap"><small>{{ $featured->type_label_tr }}</small><b>{{ $featured->tr('title') }}</b></span>
-                </button>
+                <div class="hslider" data-hslider aria-roledescription="carousel" aria-label="{{ __('Featured videos') }}">
+                    <div class="hslides">
+                        @foreach($slides as $i => $v)
+                            <button class="screen {{ $i === 0 ? 'on' : '' }}" style="background-image:url('{{ $v->thumb_url }}')" data-video="{{ $v->youtube_id }}" data-title="{{ $v->tr('title') }}" data-thumb="{{ $v->thumb_url }}"
+                                aria-label="{{ __('Play video') }}: {{ $v->tr('title') }}" @if($i) tabindex="-1" aria-hidden="true" @endif>
+                                <span class="playbtn"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
+                                <span class="cap"><small>{{ $v->type_label_tr }}</small><b>{{ $v->tr('title') }}</b></span>
+                            </button>
+                        @endforeach
+                    </div>
+                    @if($slides->count() > 1)
+                        <div class="hctl">
+                            <button class="hnav" data-prev aria-label="{{ __('Previous') }}">@icon('back')</button>
+                            <div class="hdots">
+                                @foreach($slides as $i => $v)<button class="{{ $i === 0 ? 'on' : '' }}" data-go="{{ $i }}" aria-label="{{ $i + 1 }} / {{ $slides->count() }}"></button>@endforeach
+                            </div>
+                            <button class="hnav" data-next aria-label="{{ __('Next') }}">@icon('arrow')</button>
+                        </div>
+                    @endif
+                </div>
             @else
                 <div class="symbol-card">
                     <img src="{{ site_image('symbol', 'election-symbol.jpg') }}" alt="{{ __('Election symbol') }}">
@@ -212,11 +228,16 @@
     <div class="container">
         <div class="join" data-reveal="zoom">
             <div>
-                <h2>{{ __('Be part of the change.') }}</h2>
-                <p>{{ __('Join as a member or volunteer. It takes one minute — just your name and phone number.') }}</p>
+                <h2>{{ __('Spread the facts with us.') }}</h2>
+                <p>{{ __('Sign up for the IT Wing portal: get verified videos and facts, share your reels and discuss with other cadres.') }}</p>
             </div>
             <div class="join-actions">
-                <a class="btn btn-gold" href="{{ route('join') }}">@icon('hand') {{ __('Join now') }}</a>
+                @if(auth('cadre')->check())
+                    <a class="btn btn-gold" href="{{ route('portal.dashboard') }}">@icon('grid') {{ __('My desk') }}</a>
+                @else
+                    <a class="btn btn-gold" href="{{ route('portal.register') }}">@icon('user') {{ __('Sign up') }}</a>
+                    <a class="btn btn-glass" href="{{ route('portal.login') }}">@icon('key') {{ __('Login') }}</a>
+                @endif
                 @if(!empty($site['whatsapp']))<a class="btn btn-glass" href="https://wa.me/{{ preg_replace('/\D/', '', $site['whatsapp']) }}" target="_blank" rel="noopener">@icon('whatsapp') {{ __('Message on WhatsApp') }}</a>@endif
                 @if(!empty($site['phone']))<a class="btn btn-glass" href="tel:{{ $site['phone'] }}">@icon('phone') {{ __('Call us') }}</a>@endif
             </div>

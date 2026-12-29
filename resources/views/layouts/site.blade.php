@@ -19,6 +19,7 @@
 <body class="@yield('body_class')">
 <a class="skip" href="#main">{{ __('Skip to content') }}</a>
 
+@php($cadreMe = auth('cadre')->user())
 <header class="header">
     <div class="container">
         <a class="logo" href="{{ route('home') }}" aria-label="{{ site_text('site_name', 'Naam Tamilar Katchi') }}">
@@ -27,20 +28,60 @@
         </a>
         <nav class="nav" id="site-nav" aria-label="{{ __('Main menu') }}">
             <button class="nav-close" aria-label="{{ __('Close menu') }}">@icon('close')</button>
+            @if($cadreMe)
+                <div class="nav-me">
+                    <div class="me-id">
+                        <span class="avatar">{{ $cadreMe->initial }}</span>
+                        <span><b>{{ $cadreMe->name }}</b>@include('portal.partials.level', ['c' => $cadreMe])<small>{{ __('IT Wing portal') }}@if($cadreMe->district) · {{ __($cadreMe->district) }}@endif</small></span>
+                    </div>
+                    <div class="me-links">
+                        <a href="{{ route('portal.dashboard') }}" class="{{ request()->routeIs('portal.dashboard') ? 'on' : '' }}">@icon('grid') {{ __('My desk') }}</a>
+                        <a href="{{ route('portal.profile') }}" class="{{ request()->routeIs('portal.profile*') ? 'on' : '' }}">@icon('user') {{ __('Profile') }}</a>
+                        <form method="post" action="{{ route('portal.logout') }}">@csrf<button type="submit">@icon('logout') {{ __('Sign out') }}</button></form>
+                    </div>
+                </div>
+            @else
+                <div class="nav-me guest">
+                    <p>{{ __('Cadres and supporters: sign in to share facts, videos and discuss.') }}</p>
+                    <div class="me-links">
+                        <a href="{{ route('portal.login') }}">@icon('key') {{ __('Login') }}</a>
+                        <a href="{{ route('portal.register') }}" class="primary">@icon('user') {{ __('Sign up') }}</a>
+                    </div>
+                </div>
+            @endif
             <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'on' : '' }}">@icon('home') {{ __('Home') }}</a>
             <a href="{{ route('videos.index') }}" class="{{ request()->routeIs('videos.*') ? 'on' : '' }}">@icon('play') {{ __('Videos') }}</a>
             <a href="{{ route('schemes.index') }}" class="{{ request()->routeIs('schemes.*', 'topic') ? 'on' : '' }}">@icon('scroll') {{ __('Schemes') }}</a>
             <a href="{{ route('gallery') }}" class="{{ request()->routeIs('gallery') ? 'on' : '' }}">@icon('image') {{ __('Photos') }}</a>
             <a href="{{ route('leaders') }}" class="{{ request()->routeIs('leaders') ? 'on' : '' }}">@icon('people') {{ __('Leaders') }}</a>
             <a href="{{ route('knowledge.index') }}" class="{{ request()->routeIs('knowledge.*') ? 'on' : '' }}">@icon('shield') {{ __('Facts') }}</a>
-            <a href="{{ route('portal.dashboard') }}" class="extra {{ request()->is('portal*') ? 'on' : '' }}">@icon('chat') {{ __('IT Wing portal') }}</a>
+            
             @foreach($menuPages as $mp)
                 <a href="{{ route('page', $mp) }}" class="extra {{ request()->is('p/'.$mp->slug) ? 'on' : '' }}">@icon('info') {{ $mp->tr('title') }}</a>
             @endforeach
-            <a href="{{ route('join') }}" class="btn btn-sm">@icon('hand') {{ __('Join') }}</a>
         </nav>
         <div class="tools">
-            <a class="tool itw {{ request()->is('portal*') ? 'on' : '' }}" href="{{ route('portal.dashboard') }}" title="{{ __('IT Wing portal for cadres') }}">@icon('chat')<span>{{ __('IT Wing') }}</span></a>
+            @if($cadreMe)
+                <details class="me-menu">
+                    <summary aria-label="{{ __('My account') }}"><span class="avatar sm">{{ $cadreMe->initial }}</span><span class="me-name">{{ \Illuminate\Support\Str::of($cadreMe->name)->before(' ')->limit(12) }}</span>@icon('down')</summary>
+                    <div class="me-pop">
+                        <div class="me-id">
+                            <span class="avatar">{{ $cadreMe->initial }}</span>
+                            <span><b>{{ $cadreMe->name }}</b>@include('portal.partials.level', ['c' => $cadreMe])<small>{{ __('IT Wing portal') }}@if($cadreMe->district) · {{ __($cadreMe->district) }}@endif</small></span>
+                        </div>
+                        <a href="{{ route('portal.dashboard') }}">@icon('grid') {{ __('My desk') }}</a>
+                        <a href="{{ route('portal.updates') }}">@icon('mic') {{ __('Updates') }}</a>
+                        <a href="{{ route('portal.forum') }}">@icon('chat') {{ __('Forum') }}</a>
+                        <a href="{{ route('portal.profile') }}">@icon('user') {{ __('Profile') }}</a>
+                        <form method="post" action="{{ route('portal.logout') }}">@csrf<button type="submit">@icon('logout') {{ __('Sign out') }}</button></form>
+                    </div>
+                </details>
+            @else
+                <div class="auth-btns">
+                    <a class="tool login {{ request()->routeIs('portal.login') ? 'on' : '' }}" href="{{ route('portal.login') }}">{{ __('Login') }}</a>
+                    <a class="btn btn-sm signup" href="{{ route('portal.register') }}">{{ __('Sign up') }}</a>
+                </div>
+            @endif
             <a class="tool" href="{{ route('lang', app()->getLocale() === 'ta' ? 'en' : 'ta') }}" title="{{ __('Change language') }}">{{ app()->getLocale() === 'ta' ? 'EN' : 'தமிழ்' }}</a>
             <button class="tool size" data-textsize title="{{ __('Bigger text') }}" aria-label="{{ __('Bigger text') }}">அ+</button>
             <button class="menu-btn" aria-label="{{ __('Open menu') }}" aria-expanded="false" aria-controls="site-nav">@icon('menu')</button>
@@ -56,9 +97,14 @@
 <footer class="footer">
     <div class="container">
         <div class="footer-top">
-            <h3>{{ __('Change starts with you. Join us today.') }}</h3>
+            <h3>{{ __('Know the facts. Share the truth.') }}</h3>
             <div style="display:flex;gap:12px;flex-wrap:wrap">
-                <a class="btn" href="{{ route('join') }}">@icon('hand') {{ __('Join NTK') }}</a>
+                @if($cadreMe)
+                    <a class="btn" href="{{ route('portal.dashboard') }}">@icon('grid') {{ __('My desk') }}</a>
+                @else
+                    <a class="btn" href="{{ route('portal.register') }}">@icon('user') {{ __('Sign up') }}</a>
+                    <a class="btn btn-glass" href="{{ route('portal.login') }}">@icon('key') {{ __('Login') }}</a>
+                @endif
                 @if(!empty($site['whatsapp']))<a class="btn btn-glass" href="https://wa.me/{{ preg_replace('/\D/', '', $site['whatsapp']) }}" target="_blank" rel="noopener">@icon('whatsapp') WhatsApp</a>@endif
             </div>
         </div>
@@ -113,7 +159,12 @@
     <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'on' : '' }}">@icon('home')<span>{{ __('Home') }}</span></a>
     <a href="{{ route('videos.index') }}" class="{{ request()->routeIs('videos.*') ? 'on' : '' }}">@icon('play')<span>{{ __('Video') }}</span></a>
     <a href="{{ route('schemes.index') }}" class="{{ request()->routeIs('schemes.*', 'topic') ? 'on' : '' }}">@icon('scroll')<span>{{ __('Schemes') }}</span></a>
-    <a href="{{ route('join') }}" class="join-tab {{ request()->routeIs('join') ? 'on' : '' }}">@icon('hand')<span>{{ __('Join') }}</span></a>
+    <a href="{{ route('knowledge.index') }}" class="{{ request()->routeIs('knowledge.*') ? 'on' : '' }}">@icon('shield')<span>{{ __('Facts') }}</span></a>
+    @if($cadreMe)
+        <a href="{{ route('portal.dashboard') }}" class="join-tab {{ request()->is('portal*') ? 'on' : '' }}">@icon('grid')<span>{{ __('My desk') }}</span></a>
+    @else
+        <a href="{{ route('portal.login') }}" class="join-tab {{ request()->is('portal/login', 'portal/register') ? 'on' : '' }}">@icon('user')<span>{{ __('Login') }}</span></a>
+    @endif
 </nav>
 
 <div class="modal" id="video-modal" role="dialog" aria-modal="true" aria-label="{{ __('Video player') }}">

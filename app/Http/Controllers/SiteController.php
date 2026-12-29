@@ -28,11 +28,14 @@ class SiteController extends Controller
             return $c;
         })->filter(fn ($c) => $c->scheme_total || $c->video_total)->values();
 
-        $featured = Video::published()->orderByDesc('is_featured')->latest('recorded_on')->latest()->first();
+        // Hero slider: featured videos first, then the newest
+        $slides = Video::published()->orderByDesc('is_featured')->latest('recorded_on')->latest()->take(6)->get();
+        $featured = $slides->first();
 
         return view('site.home', [
             'stops' => $stops,
             'featured' => $featured,
+            'slides' => $slides,
             'reels' => Video::published()->with('category', 'scheme.category')->latest('recorded_on')->latest()->take(12)->get(),
             'images' => GalleryImage::with('category')->latest()->take(10)->get(),
             'leader' => Leader::where('is_published', true)->orderBy('sort_order')->first(),

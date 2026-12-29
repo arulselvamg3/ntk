@@ -252,3 +252,47 @@
         build();
     }
 })();
+
+/* profile menu in the header: close on outside click or Escape */
+(() => {
+    const m = document.querySelector('.me-menu');
+    if (!m) return;
+    document.addEventListener('click', e => { if (m.open && !m.contains(e.target)) m.open = false; });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && m.open) { m.open = false; m.querySelector('summary').focus(); } });
+})();
+
+/* hero video slider: auto-advance, arrows, dots, swipe; pauses on hover/focus and when the tab is hidden */
+(() => {
+    const el = document.querySelector('[data-hslider]');
+    if (!el) return;
+    const slides = [...el.querySelectorAll('.screen')], dots = [...el.querySelectorAll('[data-go]')];
+    if (slides.length < 2) return;
+    const bg = document.querySelector('.hero-bg'), watch = document.querySelector('[data-hero-watch]');
+    const DUR = 6000, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let i = 0, timer = null, paused = false;
+    el.style.setProperty('--hdur', DUR + 'ms');
+    const go = n => {
+        i = (n + slides.length) % slides.length;
+        slides.forEach((s, k) => { const on = k === i; s.classList.toggle('on', on); s.tabIndex = on ? 0 : -1; s.setAttribute('aria-hidden', on ? 'false' : 'true'); });
+        dots.forEach((d, k) => { d.classList.remove('on'); if (k === i) { void d.offsetWidth; d.classList.add('on'); } });
+        const s = slides[i];
+        if (bg) bg.style.backgroundImage = `url('${s.dataset.thumb}')`;
+        if (watch) { watch.dataset.video = s.dataset.video; watch.dataset.title = s.dataset.title; }
+        restart();
+    };
+    const restart = () => { clearTimeout(timer); if (!paused && !still) timer = setTimeout(() => go(i + 1), DUR); };
+    const pause = on => { paused = on; el.classList.toggle('paused', on); restart(); };
+    el.querySelector('[data-prev]').addEventListener('click', () => go(i - 1));
+    el.querySelector('[data-next]').addEventListener('click', () => go(i + 1));
+    dots.forEach(d => d.addEventListener('click', () => go(+d.dataset.go)));
+    el.addEventListener('mouseenter', () => pause(true));
+    el.addEventListener('mouseleave', () => pause(false));
+    el.addEventListener('focusin', () => pause(true));
+    el.addEventListener('focusout', e => { if (!el.contains(e.relatedTarget)) pause(false); });
+    document.addEventListener('visibilitychange', () => pause(document.hidden));
+    let x0 = null;
+    el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    el.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1)); x0 = null; });
+    el.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); });
+    restart();
+})();
