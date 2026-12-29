@@ -201,27 +201,18 @@
     </div>
 </section>
 
-{{-- ============ LEADER VOICE ============ --}}
-@if($leader)
-<section class="section dark">
-    <div class="container voice">
-        <div class="portrait" data-reveal="zoom">
-            @if($leader->photo_url)<img src="{{ $leader->photo_url }}" alt="{{ $leader->tr('name') }}">@else<span class="logo-card"><img src="{{ site_image('logo', 'ntk-emblem.png') }}" alt=""></span>@endif
-        </div>
-        <div data-reveal>
-            @icon('quote', 'i q')
-            @if($leader->quote)
-                <blockquote>{{ $leader->quote }}</blockquote>
-                <div class="by"><b>{{ $leader->tr('name') }}</b><span>{{ $leader->tr('designation') }}</span></div>
-            @else
-                <blockquote>பிறப்பொக்கும் எல்லா உயிர்க்கும் சிறப்பொவ்வா<br>செய்தொழில் வேற்றுமை யான்</blockquote>
-                <div class="by"><b>{{ __('Thirukkural 972') }}</b><span>{{ __('All lives are equal by birth.') }}</span></div>
-            @endif
-            <a class="btn btn-glass" style="margin-top:24px" href="{{ route('videos.index', ['type' => 'speech']) }}">@icon('mic') {{ __('Listen to the speeches') }}</a>
-        </div>
+{{-- ============ QUOTE: simple text ============ --}}
+<section class="quote-band">
+    <div class="container" data-reveal>
+        @if($leader?->quote)
+            <blockquote>{{ $leader->quote }}</blockquote>
+            <p class="by"><b>{{ $leader->tr('name') }}</b>@if($leader->tr('designation')) · {{ $leader->tr('designation') }}@endif</p>
+        @else
+            <blockquote>பிறப்பொக்கும் எல்லா உயிர்க்கும் சிறப்பொவ்வா<br>செய்தொழில் வேற்றுமை யான்</blockquote>
+            <p class="by"><b>{{ __('Thirukkural 972') }}</b> · {{ __('All lives are equal by birth.') }}</p>
+        @endif
     </div>
 </section>
-@endif
 
 {{-- ============ JOIN ============ --}}
 <section class="section">
