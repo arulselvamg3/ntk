@@ -1053,7 +1053,7 @@ dl.meta dd { margin: 0; font-weight: 700; min-width: 0; }
     .kinds a { padding: 10px; gap: 8px; }
     .kinds .ic { width: 32px; height: 32px; }
     .fbar .search { max-width: none; flex-basis: 100%; }
-    .fbar .row .btn { width: 100%; }
+    .fbar .row > .btn { width: 100%; }
     .libbar .search { flex-basis: 100%; }
     .fcard { padding: 14px 14px 10px; }
     .fthumb { width: 96px; }
@@ -1185,3 +1185,34 @@ dl.meta dd { margin: 0; font-weight: 700; min-width: 0; }
     .phead h1, .phead.slim h1 { font-size: 1.3rem; }
     .phead .sub { font-size: .85rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 }
+
+/* ---------- slimmer top menu bar ---------- */
+:root { --header: 62px; }
+.header.solid .container { height: calc(var(--header) - 6px); }
+html.scrolled .page-tabs, html.scrolled .actbar { top: calc(var(--header) - 6px); }
+.logo-mark { width: 44px; height: 44px; box-shadow: 0 0 0 2px rgba(255,180,0,.6), 0 6px 16px -8px rgba(0,0,0,.6); }
+.header.solid .logo-mark { width: 40px; height: 40px; }
+.logo { gap: 10px; }
+.logo-name b { font-size: 1.05rem; }
+.logo-name small { font-size: .68rem; }
+.nav a { padding: 7px 12px; font-size: .94rem; }
+.tool { height: 36px; min-width: 36px; }
+.me-menu summary { height: 38px; }
+.me-menu summary .avatar.sm { width: 32px; height: 32px; font-size: .85rem; }
+.auth-btns .signup { height: 38px; padding: 0 16px; }
+.tool.login { height: 36px; }
+@media (min-width: 981px) { .nav a { padding: 7px 10px; } }
+@media (max-width: 980px) {
+    :root { --header: 56px; }
+    .logo-mark, .header.solid .logo-mark { width: 38px; height: 38px; }
+    .logo-name b { font-size: .95rem; }
+    .menu-btn { width: 40px; height: 40px; border-radius: 12px; }
+    .tool.login { height: 36px; }
+    .nav { padding-top: 72px; }
+    .nav-close { top: 12px; right: 12px; width: 42px; height: 42px; }
+}
+/* slimmer tab bars under the page head */
+.page-tabs .container { padding: 6px 0; gap: 4px; }
+.ptabs a { padding: 7px 14px; font-size: .94rem; }
+.ptabs a .i { width: 18px; height: 18px; }
+@media (max-width: 980px) { .ptabs a { padding: 6px 12px; font-size: .9rem; } }
