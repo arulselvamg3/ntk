@@ -47,8 +47,9 @@ class EnsureAdmin
 
         $response = $next($request);
 
-        if (! $request->isMethodSafe() && $response->getStatusCode() < 400 && ! $request->session()->has('errors')) {
-            $parts = explode('.', (string) $routeName);
+        $parts = explode('.', (string) $routeName);
+        // Deleting from the activity log is not itself logged here: clearing records its own single line.
+        if (! $request->isMethodSafe() && $response->getStatusCode() < 400 && ! $request->session()->has('errors') && ($parts[1] ?? '') !== 'activity') {
             $verb = self::VERBS[$parts[2] ?? ''] ?? 'update';
             ActivityLog::record($verb, $parts[1] ?? null, $this->subject($request));
         }

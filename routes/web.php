@@ -100,6 +100,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('users', Admin\UserController::class)->except('show');
         Route::resource('roles', Admin\RoleController::class)->except('show');
         Route::get('activity', [Admin\ActivityController::class, 'index'])->name('activity');
+        // Super admin only: these method names are not in Access::METHOD_ACTION, so they map to "*"
+        Route::delete('activity/{log}', [Admin\ActivityController::class, 'purge'])->whereNumber('log')->name('activity.purge');
+        Route::delete('activity', [Admin\ActivityController::class, 'clear'])->name('activity.clear');
 
         // IT Wing portal management
         Route::get('cadres/export', [Admin\CadreController::class, 'export'])->name('cadres.export');

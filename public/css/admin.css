@@ -222,3 +222,7 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 4px; font-size: .
 table.bars td { padding: 6px 8px; }
 table.bars .bar { display: block; height: 10px; border-radius: 99px; background: linear-gradient(90deg, var(--red), var(--gold)); min-width: 4px; }
 @media (max-width: 900px) { .form-grid[style] { grid-template-columns: 1fr !important; } }
+.clearlog { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 14px; margin: 0 0 14px; border-radius: 10px; background: #fff6f6; border: 1px solid #f3d4d4; }
+.clearlog select { width: auto; max-width: 100%; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; }
+.clearlog small { flex-basis: 100%; color: var(--muted); }
+.act.act-log-cleared { background:#fbe3e3; color:#9b1c1c; }
