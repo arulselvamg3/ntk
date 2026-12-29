@@ -1,0 +1,246 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Cadre;
+use App\Models\ForumBoard;
+use App\Models\ForumThread;
+use App\Models\KbArticle;
+use App\Models\Resource;
+use App\Models\Role;
+use App\Models\Suggestion;
+use App\Models\User;
+use Database\Seeders\PortalSeeder;
+use Database\Seeders\RoleSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class ItWingPortalTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed([RoleSeeder::class, PortalSeeder::class]);
+        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+    }
+
+    private function admin(): User
+    {
+        return User::create(['name' => 'Super', 'email' => 'super@test.local', 'password' => 'secret123', 'is_admin' => true, 'is_active' => true]);
+    }
+
+    private function staff(string $role): User
+    {
+        return User::create(['name' => $role, 'email' => str($role)->slug().'@test.local', 'password' => 'secret123',
+            'is_active' => true, 'role_id' => Role::where('name', $role)->value('id')]);
+    }
+
+    private function cadre(array $attrs = []): Cadre
+    {
+        return Cadre::create($attrs + ['name' => 'Kayal Vizhi', 'phone' => '98765'.random_int(10000, 99999), 'district' => 'Madurai',
+            'password' => 'password1', 'status' => 'verified', 'level' => 'member']);
+    }
+
+    public function test_registration_waits_for_verification_then_opens_the_portal(): void
+    {
+        $this->post('/portal/register', [
+            'name' => 'Ilango', 'phone' => '+91 98765-43210', 'district' => 'Salem', 'password' => 'password1',
+            'password_confirmation' => 'password1', 'pledge' => '1', 'socials' => ['youtube' => 'https://youtube.com/@ilango', 'x' => ''],
+        ])->assertRedirect(route('portal.dashboard'));
+
+        $cadre = Cadre::firstWhere('phone', '9876543210');
+        $this->assertNotNull($cadre, 'phone is stored without +91 and dashes');
+        $this->assertSame('pending', $cadre->status);
+        $this->assertSame(['youtube' => 'https://youtube.com/@ilango'], $cadre->socials);
+
+        $this->get('/portal')->assertStatus(403)->assertSee('9876543210');
+        $this->get('/portal/library')->assertStatus(403);
+
+        // A CMS user with cadres.edit verifies them
+        $this->actingAs($this->staff('IT Wing Coordinator'), 'web')
+            ->put(route('admin.cadres.status', $cadre), ['status' => 'verified'])->assertRedirect();
+        $cadre->refresh();
+        $this->assertSame('verified', $cadre->status);
+        $this->assertNotNull($cadre->verified_at);
+
+        $this->actingAs($cadre, 'cadre')->get('/portal')->assertOk()->assertSee('Ilango');
+    }
+
+    public function test_sign_in_with_phone_or_email_and_wrong_password_fails(): void
+    {
+        $c = $this->cadre(['phone' => '9000000001', 'email' => 'k@test.local']);
+
+        $this->post('/portal/login', ['login' => '+91 90000 00001', 'password' => 'nope'])->assertSessionHasErrors('login');
+        $this->assertGuest('cadre');
+        $this->post('/portal/login', ['login' => '090000 00001', 'password' => 'password1'])->assertRedirect(route('portal.dashboard'));
+        $this->assertAuthenticatedAs($c, 'cadre');
+        $this->post('/portal/logout');
+        $this->post('/portal/login', ['login' => 'k@test.local', 'password' => 'password1'])->assertRedirect();
+        $this->assertAuthenticatedAs($c, 'cadre');
+    }
+
+    public function test_cadres_cannot_open_the_cms_and_cms_users_are_not_cadres(): void
+    {
+        $this->actingAs($this->cadre(), 'cadre')->get('/admin')->assertRedirect(route('admin.login'));
+        auth('cadre')->logout();
+        $this->actingAs($this->admin(), 'web')->get('/portal')->assertRedirect(route('portal.login'));
+    }
+
+    public function test_library_respects_levels_and_counts_private_downloads(): void
+    {
+        Storage::fake('local');
+        $member = $this->cadre();
+        $path = UploadedFile::fake()->create('speech.mp4', 50, 'video/mp4')->store('resources', 'local');
+        $open = Resource::create(['kind' => 'video', 'title' => 'Open clip', 'slug' => 'open-clip', 'file_path' => $path, 'file_name' => 'speech.mp4', 'min_level' => 'member']);
+        $raw = Resource::create(['kind' => 'video', 'title' => 'Raw footage', 'slug' => 'raw-footage', 'external_url' => 'https://drive.google.com/x', 'min_level' => 'creator']);
+        Resource::create(['kind' => 'image', 'title' => 'Draft art', 'slug' => 'draft-art', 'external_url' => 'https://x.test/a', 'is_published' => false]);
+
+        $this->actingAs($member, 'cadre');
+        $this->get('/portal/library')->assertOk()->assertSee('Open clip')->assertDontSee('Raw footage')->assertDontSee('Draft art');
+        $this->get('/portal/library/raw-footage')->assertNotFound();
+        $this->get('/portal/library/draft-art')->assertNotFound();
+        $this->get('/portal/library/open-clip/download')->assertOk()->assertDownload('speech.mp4');
+        $this->assertSame(1, $open->fresh()->download_count);
+        $this->assertDatabaseHas('resource_downloads', ['resource_id' => $open->id, 'cadre_id' => $member->id]);
+
+        // Files are not reachable without the portal
+        $this->assertFileDoesNotExist(public_path('storage/'.$path));
+
+        $member->update(['level' => 'creator']);
+        $this->get('/portal/library')->assertSee('Raw footage');
+        $this->get('/portal/library/raw-footage/download')->assertRedirect('https://drive.google.com/x');
+    }
+
+    public function test_forum_share_reply_support_flag_and_moderation(): void
+    {
+        $alice = $this->cadre(['name' => 'Alice']);
+        $bob = $this->cadre(['name' => 'Bob']);
+        $mod = $this->cadre(['name' => 'Mod', 'level' => 'moderator']);
+        $share = ForumBoard::firstWhere('slug', 'share-your-work');
+
+        // "Share your work" needs the published link
+        $this->actingAs($alice, 'cadre')
+            ->post('/portal/forum', ['board_id' => $share->id, 'title' => 'My first reel', 'body' => 'Water scheme explained'])
+            ->assertSessionHasErrors('link_url');
+        $this->post('/portal/forum', ['board_id' => $share->id, 'title' => 'My first reel', 'body' => 'Water scheme explained',
+            'link_url' => 'https://www.instagram.com/reel/abc'])->assertRedirect();
+        $t = ForumThread::firstWhere('title', 'My first reel');
+        $this->assertSame(['Instagram', 'instagram'], $t->platform);
+
+        // javascript: links are refused
+        $this->post('/portal/forum', ['board_id' => $share->id, 'title' => 'Bad link', 'body' => 'xxxxx', 'link_url' => 'javascript:alert(1)'])
+            ->assertSessionHasErrors('link_url');
+
+        $this->actingAs($bob, 'cadre')->post("/portal/forum/t/{$t->id}/reply", ['body' => 'Great work!'])->assertRedirect();
+        $this->assertSame(1, $t->fresh()->reply_count);
+        $this->postJson("/portal/forum/like/thread/{$t->id}")->assertJson(['count' => 1, 'liked' => true]);
+        $this->postJson("/portal/forum/like/thread/{$t->id}")->assertJson(['count' => 0, 'liked' => false]);
+        $this->post("/portal/forum/flag/thread/{$t->id}", ['reason' => 'Wrong figure'])->assertRedirect();
+        $this->assertDatabaseCount('forum_flags', 1);
+
+        // Bob is not a moderator and cannot remove Alice's thread
+        $this->post("/portal/forum/t/{$t->id}/moderate", ['action' => 'hide'])->assertForbidden();
+        $this->delete("/portal/forum/thread/{$t->id}")->assertForbidden();
+
+        $this->actingAs($mod, 'cadre')->post("/portal/forum/t/{$t->id}/moderate", ['action' => 'lock'])->assertRedirect();
+        $this->actingAs($bob, 'cadre')->post("/portal/forum/t/{$t->id}/reply", ['body' => 'one more'])->assertSessionHasErrors('body');
+        $this->actingAs($mod, 'cadre')->post("/portal/forum/t/{$t->id}/moderate", ['action' => 'hide']);
+        $this->actingAs($bob, 'cadre')->get("/portal/forum/t/{$t->id}")->assertNotFound();
+        $this->get('/portal/forum')->assertDontSee('My first reel');
+        $this->actingAs($alice, 'cadre')->get("/portal/forum/t/{$t->id}")->assertOk(); // the author still sees it
+
+        // Admin moderation: Forum Moderator role can close the flag but cannot manage cadres
+        $staff = $this->staff('Forum Moderator');
+        $this->actingAs($staff, 'web')->get('/admin/forum?view=flags')->assertOk()->assertSee('Wrong figure');
+        $this->put(route('admin.forum.resolve', \App\Models\ForumFlag::first()))->assertRedirect();
+        $this->assertNotNull(\App\Models\ForumFlag::first()->resolved_at);
+        $this->get('/admin/cadres/create')->assertForbidden();
+        $this->get('/admin/reports')->assertForbidden();
+    }
+
+    public function test_locked_board_is_for_moderators_only(): void
+    {
+        $board = ForumBoard::create(['name' => 'Notices', 'slug' => 'notices', 'is_locked' => true]);
+        $this->actingAs($this->cadre(), 'cadre')
+            ->post('/portal/forum', ['board_id' => $board->id, 'title' => 'Hello all', 'body' => 'Some text'])->assertForbidden();
+        $this->actingAs($this->cadre(['level' => 'moderator']), 'cadre')
+            ->post('/portal/forum', ['board_id' => $board->id, 'title' => 'Hello all', 'body' => 'Some text'])->assertRedirect();
+    }
+
+    public function test_suggestions_and_replies_reach_the_cadre(): void
+    {
+        $c = $this->cadre();
+        $this->actingAs($c, 'cadre')->post('/portal/suggestions', ['topic' => 'content', 'subject' => 'More Tamil subtitles', 'message' => 'Please add subtitles to speeches.'])->assertRedirect();
+        $s = Suggestion::first();
+
+        $this->actingAs($this->staff('IT Wing Coordinator'), 'web')
+            ->put(route('admin.suggestions.update', $s), ['status' => 'accepted', 'reply' => 'Good idea, we will add them.'])->assertRedirect();
+        $this->assertNotNull($s->fresh()->replied_at);
+
+        $this->actingAs($c, 'cadre')->get('/portal/suggestions')->assertOk()->assertSee('Good idea, we will add them.');
+    }
+
+    public function test_knowledge_base_public_and_cadre_only_articles(): void
+    {
+        KbArticle::create(['type' => 'factcheck', 'title' => 'Claim about dams', 'slug' => 'dams', 'claim' => 'No new dams were built',
+            'verdict' => 'false', 'sources' => "Report | https://example.org/r\nnot a link | javascript:alert(1)", 'is_public' => true]);
+        KbArticle::create(['type' => 'governance', 'title' => 'Internal brief', 'slug' => 'brief', 'is_public' => false]);
+
+        $this->get('/knowledge')->assertOk()->assertSee('No new dams were built')->assertDontSee('Internal brief');
+        $page = $this->get('/knowledge/dams')->assertOk()->assertSee('https://example.org/r');
+        $this->assertStringNotContainsString('javascript:alert', $page->getContent());
+        $this->get('/knowledge/brief')->assertRedirect(route('portal.login'));
+
+        $this->actingAs($this->cadre(), 'cadre')->get('/knowledge/brief')->assertOk()->assertSee('Internal brief');
+        $this->actingAs($this->cadre(['status' => 'pending']), 'cadre')->get('/knowledge/brief')->assertRedirect(route('portal.login'));
+    }
+
+    public function test_every_new_screen_renders(): void
+    {
+        $admin = $this->admin();
+        $c = $this->cadre(['level' => 'moderator']);
+        $r = Resource::create(['kind' => 'document', 'title' => 'Manifesto PDF', 'slug' => 'manifesto', 'external_url' => 'https://youtu.be/dQw4w9WgXcQ', 'sources' => 'Gov | https://tn.gov.in']);
+        $a = KbArticle::create(['type' => 'solution', 'title' => 'Water', 'slug' => 'water', 'key_facts' => "One\nTwo"]);
+        $t = ForumThread::create(['board_id' => ForumBoard::first()->id, 'cadre_id' => $c->id, 'resource_id' => $r->id, 'title' => 'Thread', 'body' => 'Body', 'link_url' => 'https://youtu.be/dQw4w9WgXcQ', 'last_activity_at' => now()]);
+        $t->replies()->create(['cadre_id' => $c->id, 'body' => 'Reply']);
+        $s = Suggestion::create(['cadre_id' => $c->id, 'subject' => 'S', 'message' => 'Message text']);
+        $ann = \App\Models\Announcement::create(['title' => 'Notice', 'resource_id' => $r->id, 'is_pinned' => true]);
+
+        $this->actingAs($admin, 'web');
+        foreach (['/admin', '/admin/cadres', '/admin/cadres/create', "/admin/cadres/{$c->id}/edit", '/admin/cadres/export', '/admin/resources',
+            '/admin/resources/create?kind=image', '/admin/resources/manifesto/edit', '/admin/knowledge', '/admin/knowledge/create?type=factcheck',
+            '/admin/knowledge/water/edit', '/admin/announcements', '/admin/announcements/create', "/admin/announcements/{$ann->id}/edit",
+            '/admin/boards', '/admin/boards/create', '/admin/boards/share-your-work/edit', '/admin/forum', '/admin/forum?view=flags',
+            '/admin/forum?view=hidden', "/admin/forum/{$t->id}", '/admin/suggestions', "/admin/suggestions/{$s->id}", '/admin/reports',
+            '/admin/reports?days=365', '/admin/roles/create'] as $url) {
+            $this->get($url)->assertOk();
+        }
+
+        $this->actingAs($c, 'cadre');
+        foreach (['/portal', '/portal/library', '/portal/library?kind=video&q=man', '/portal/library/manifesto', '/portal/forum', '/portal/forum?mine=1',
+            '/portal/forum/b/share-your-work', '/portal/forum/new?board=feedback&resource='.$r->id, "/portal/forum/t/{$t->id}", '/portal/suggestions',
+            '/portal/profile', '/knowledge', '/knowledge?type=solution', '/knowledge/water', '/'] as $url) {
+            $this->get($url)->assertOk();
+        }
+
+        auth('cadre')->logout();
+        $this->get('/portal/login')->assertOk();
+        $this->get('/portal/register')->assertOk();
+    }
+
+    public function test_profile_update_and_password_change(): void
+    {
+        $c = $this->cadre(['phone' => '9111111111']);
+        $this->actingAs($c, 'cadre')->put('/portal/profile', ['name' => 'New Name', 'district' => 'Erode', 'phone' => '9000000000'])->assertRedirect();
+        $this->assertSame('New Name', $c->fresh()->name);
+        $this->assertSame('9111111111', $c->fresh()->phone, 'phone cannot be changed by the cadre');
+
+        $this->put('/portal/profile/password', ['current_password' => 'wrong', 'password' => 'newpass12', 'password_confirmation' => 'newpass12'])->assertSessionHasErrors('current_password');
+        $this->put('/portal/profile/password', ['current_password' => 'password1', 'password' => 'newpass12', 'password_confirmation' => 'newpass12'])->assertSessionHasNoErrors();
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('newpass12', $c->fresh()->password));
+    }
+}

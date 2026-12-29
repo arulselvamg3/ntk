@@ -9,6 +9,16 @@ namespace App\Support;
 class Icons
 {
     public const PATHS = [
+        // IT Wing portal
+        'chat' => '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/>',
+        'bulb' => '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
+        'flag' => '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+        'thumb' => '<path d="M7 11v9H4v-9h3z"/><path d="M7 11l4-8a2.5 2.5 0 0 1 2.5 2.5V9h5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.3 20H7"/>',
+        'pinned' => '<path d="M9 4h6l-1 6 3 3H7l3-3-1-6z"/><path d="M12 13v8"/>',
+        'lock' => '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+        'eyeoff' => '<path d="M3 3l18 18"/><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a16 16 0 0 1-2.6 3.2M6.6 7.6A16 16 0 0 0 3 12s4 6 9 6a9 9 0 0 0 4.2-1"/><path d="M9.9 10a3 3 0 0 0 4.2 4.2"/>',
+        'upload' => '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+        'film' => '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
         // navigation
         'home' => '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>',
         'scroll' => '<path d="M7 4h11a2 2 0 0 1 2 2v1h-4"/><path d="M16 7v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1h10"/><path d="M7 4a2 2 0 0 0-2 2v11"/><path d="M9 9h4M9 12.5h4"/>',
@@ -76,6 +86,12 @@ class Icons
 
     /** Icons an admin can pick for a scheme category. */
     public const TOPICS = ['water', 'crop', 'plough', 'book', 'health', 'govern', 'factory', 'train', 'scale', 'leaf', 'language', 'women', 'youth', 'worker', 'elder', 'fish', 'family', 'home'];
+
+    /** Every icon name (used to validate icon choices in the CMS). */
+    public static function names(): array
+    {
+        return array_keys(self::PATHS);
+    }
 
     public static function svg(?string $name, string $class = 'i'): string
     {

@@ -25,6 +25,14 @@ class Access
         'pages' => ['CMS pages', 'Content', ['view', 'create', 'edit', 'delete']],
         'leaders' => ['Leaders', 'Content', ['view', 'create', 'edit', 'delete']],
         'messages' => ['Messages & joins', 'People', ['view', 'delete']],
+        'cadres' => ['Cadres (registration & verification)', 'IT Wing', ['view', 'create', 'edit', 'delete']],
+        'resources' => ['Resource library', 'IT Wing', ['view', 'create', 'edit', 'delete']],
+        'knowledge' => ['Knowledge base & fact checks', 'IT Wing', ['view', 'create', 'edit', 'delete']],
+        'announcements' => ['Announcements', 'IT Wing', ['view', 'create', 'edit', 'delete']],
+        'boards' => ['Forum boards', 'IT Wing', ['view', 'create', 'edit', 'delete']],
+        'forum' => ['Forum moderation', 'IT Wing', ['view', 'edit', 'delete']],
+        'suggestions' => ['Suggestions & feedback', 'IT Wing', ['view', 'edit', 'delete']],
+        'reports' => ['Portal reports', 'IT Wing', ['view']],
         'settings' => ['Site settings', 'System', ['view', 'edit']],
         'users' => ['Users', 'System', ['view', 'create', 'edit', 'delete']],
         'roles' => ['Roles & permissions', 'System', ['view', 'create', 'edit', 'delete']],
@@ -37,6 +45,10 @@ class Access
         'create' => 'create', 'store' => 'create',
         'edit' => 'edit', 'update' => 'edit',
         'destroy' => 'delete',
+        // extra actions used by the IT Wing modules
+        'export' => 'view', 'download' => 'view',
+        'status' => 'edit', 'moderate' => 'edit', 'moderateReply' => 'edit', 'resolve' => 'edit',
+        'destroyReply' => 'delete',
     ];
 
     /** Admin routes every signed-in CMS user may open. */

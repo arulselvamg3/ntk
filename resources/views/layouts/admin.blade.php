@@ -13,6 +13,9 @@
 @php
     $me = auth()->user();
     $unreadCount = $me->canAccess('messages.view') ? \App\Models\Message::where('is_read', false)->count() : 0;
+    $pendingCadres = $me->canAccess('cadres.view') ? \App\Models\Cadre::where('status', 'pending')->count() : 0;
+    $openFlags = $me->canAccess('forum.view') ? \App\Models\ForumFlag::whereNull('resolved_at')->count() : 0;
+    $newSuggestions = $me->canAccess('suggestions.view') ? \App\Models\Suggestion::where('status', 'new')->count() : 0;
 
     // Sidebar menu: [group => [[route, icon, label, permission, active-pattern, badge]]]. Items the role cannot open are left out.
     $menu = [
@@ -30,6 +33,16 @@
         ],
         'People' => [
             ['admin.messages.index', 'mail', 'Messages & Joins', 'messages.view', 'admin.messages.*', $unreadCount ?: null],
+        ],
+        'IT Wing portal' => [
+            ['admin.cadres.index', 'people', 'Cadres', 'cadres.view', 'admin.cadres.*', $pendingCadres ?: null],
+            ['admin.resources.index', 'folder', 'Resource Library', 'resources.view', 'admin.resources.*', null],
+            ['admin.knowledge.index', 'shield', 'Facts & Knowledge', 'knowledge.view', 'admin.knowledge.*', null],
+            ['admin.announcements.index', 'mic', 'Announcements', 'announcements.view', 'admin.announcements.*', null],
+            ['admin.forum.index', 'chat', 'Forum', 'forum.view', 'admin.forum.*', $openFlags ?: null],
+            ['admin.boards.index', 'tag', 'Forum Boards', 'boards.view', 'admin.boards.*', null],
+            ['admin.suggestions.index', 'bulb', 'Suggestions', 'suggestions.view', 'admin.suggestions.*', $newSuggestions ?: null],
+            ['admin.reports', 'grid', 'Portal Reports', 'reports.view', 'admin.reports', null],
         ],
         'Access control' => [
             ['admin.users.index', 'user', 'Users', 'users.view', 'admin.users.*', null],

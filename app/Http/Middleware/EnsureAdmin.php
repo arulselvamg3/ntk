@@ -21,7 +21,8 @@ class EnsureAdmin
 
     public function handle(Request $request, Closure $next)
     {
-        $user = $request->user();
+        // Always the CMS guard: a signed-in portal cadre is never treated as a CMS user.
+        $user = Auth::guard('web')->user();
 
         if (! $user) {
             return redirect()->guest(route('admin.login'));

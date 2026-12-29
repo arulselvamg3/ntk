@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\KnowledgeController;
+use App\Http\Controllers\Portal;
 use App\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +20,48 @@ Route::controller(SiteController::class)->group(function () {
     Route::get('/join', 'join')->name('join');
     Route::post('/messages', 'storeMessage')->middleware('throttle:6,1')->name('messages.store');
     Route::get('/p/{page}', 'page')->name('page');
+});
+
+/* ---------- Knowledge base (public articles; cadre-only articles need a portal sign-in) ---------- */
+Route::get('/knowledge', [KnowledgeController::class, 'index'])->name('knowledge.index');
+Route::get('/knowledge/{article}', [KnowledgeController::class, 'show'])->name('knowledge.show');
+
+/* ---------- IT Wing cadre portal ---------- */
+Route::prefix('portal')->name('portal.')->group(function () {
+    Route::middleware('guest:cadre')->group(function () {
+        Route::get('register', [Portal\AuthController::class, 'showRegister'])->name('register');
+        Route::post('register', [Portal\AuthController::class, 'register'])->middleware('throttle:5,10')->name('register.store');
+        Route::get('login', [Portal\AuthController::class, 'showLogin'])->name('login');
+        Route::post('login', [Portal\AuthController::class, 'login'])->middleware('throttle:6,1')->name('login.store');
+    });
+    Route::post('logout', [Portal\AuthController::class, 'logout'])->name('logout');
+
+    Route::middleware('cadre')->group(function () {
+        Route::get('/', Portal\DashboardController::class)->name('dashboard');
+
+        Route::get('library', [Portal\LibraryController::class, 'index'])->name('library');
+        Route::get('library/{resource}', [Portal\LibraryController::class, 'show'])->name('library.show');
+        Route::get('library/{resource}/download', [Portal\LibraryController::class, 'download'])->name('library.download');
+
+        Route::get('forum', [Portal\ForumController::class, 'index'])->name('forum');
+        Route::get('forum/new', [Portal\ForumController::class, 'create'])->name('forum.create');
+        Route::post('forum', [Portal\ForumController::class, 'store'])->middleware('throttle:6,1')->name('forum.store');
+        Route::get('forum/b/{board}', [Portal\ForumController::class, 'board'])->name('forum.board');
+        Route::get('forum/t/{thread}', [Portal\ForumController::class, 'thread'])->name('forum.thread');
+        Route::post('forum/t/{thread}/reply', [Portal\ForumController::class, 'reply'])->middleware('throttle:12,1')->name('forum.reply');
+        Route::post('forum/like/{type}/{id}', [Portal\ForumController::class, 'like'])->middleware('throttle:60,1')->whereIn('type', ['thread', 'reply'])->name('forum.like');
+        Route::post('forum/flag/{type}/{id}', [Portal\ForumController::class, 'flag'])->middleware('throttle:10,1')->whereIn('type', ['thread', 'reply'])->name('forum.flag');
+        Route::delete('forum/{type}/{id}', [Portal\ForumController::class, 'destroy'])->whereIn('type', ['thread', 'reply'])->name('forum.destroy');
+        Route::post('forum/t/{thread}/moderate', [Portal\ForumController::class, 'moderate'])->name('forum.moderate');
+        Route::post('forum/r/{reply}/hide', [Portal\ForumController::class, 'hideReply'])->name('forum.reply.hide');
+
+        Route::get('suggestions', [Portal\SuggestionController::class, 'index'])->name('suggestions');
+        Route::post('suggestions', [Portal\SuggestionController::class, 'store'])->middleware('throttle:5,10')->name('suggestions.store');
+
+        Route::get('profile', [Portal\ProfileController::class, 'edit'])->name('profile');
+        Route::put('profile', [Portal\ProfileController::class, 'update'])->name('profile.update');
+        Route::put('profile/password', [Portal\ProfileController::class, 'password'])->name('profile.password');
+    });
 });
 
 Route::get('/lang/{locale}', function (string $locale) {
@@ -53,5 +97,24 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('users', Admin\UserController::class)->except('show');
         Route::resource('roles', Admin\RoleController::class)->except('show');
         Route::get('activity', [Admin\ActivityController::class, 'index'])->name('activity');
+
+        // IT Wing portal management
+        Route::get('cadres/export', [Admin\CadreController::class, 'export'])->name('cadres.export');
+        Route::put('cadres/{cadre}/status', [Admin\CadreController::class, 'status'])->name('cadres.status');
+        Route::resource('cadres', Admin\CadreController::class)->except('show');
+        Route::get('resources/{resource}/download', [Admin\ResourceController::class, 'download'])->name('resources.download');
+        Route::resource('resources', Admin\ResourceController::class)->except('show');
+        Route::resource('knowledge', Admin\KnowledgeController::class)->except('show')->parameters(['knowledge' => 'article']);
+        Route::resource('announcements', Admin\AnnouncementController::class)->except('show');
+        Route::resource('boards', Admin\BoardController::class)->except('show');
+        Route::get('forum', [Admin\ForumController::class, 'index'])->name('forum.index');
+        Route::get('forum/{thread}', [Admin\ForumController::class, 'show'])->name('forum.show');
+        Route::put('forum/{thread}', [Admin\ForumController::class, 'moderate'])->name('forum.moderate');
+        Route::delete('forum/{thread}', [Admin\ForumController::class, 'destroy'])->name('forum.destroy');
+        Route::put('forum/replies/{reply}', [Admin\ForumController::class, 'moderateReply'])->name('forum.moderateReply');
+        Route::delete('forum/replies/{reply}', [Admin\ForumController::class, 'destroyReply'])->name('forum.destroyReply');
+        Route::put('forum/flags/{flag}', [Admin\ForumController::class, 'resolve'])->name('forum.resolve');
+        Route::resource('suggestions', Admin\SuggestionController::class)->only(['index', 'show', 'update', 'destroy']);
+        Route::get('reports', [Admin\ReportController::class, 'index'])->name('reports');
     });
 });

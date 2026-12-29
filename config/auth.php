@@ -42,6 +42,12 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // IT Wing portal: party cadres sign in here; they never get CMS (/admin) access.
+        'cadre' => [
+            'driver' => 'session',
+            'provider' => 'cadres',
+        ],
     ],
 
     /*
@@ -65,6 +71,11 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
+        ],
+
+        'cadres' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\Cadre::class,
         ],
 
         // 'users' => [

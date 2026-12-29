@@ -18,6 +18,10 @@
         @allowed('gallery.create')<a class="btn btn-light" href="{{ route('admin.gallery.index') }}">⬆ Upload photos</a>@endallowed
         @allowed('pages.create')<a class="btn btn-light" href="{{ route('admin.pages.create') }}">+ New CMS page</a>@endallowed
         @allowed('users.create')<a class="btn btn-light" href="{{ route('admin.users.create') }}">+ Add CMS user</a>@endallowed
+        @allowed('cadres.edit')<a class="btn btn-light" href="{{ route('admin.cadres.index', ['status' => 'pending']) }}">✓ Verify cadres</a>@endallowed
+        @allowed('resources.create')<a class="btn btn-light" href="{{ route('admin.resources.create') }}">+ Library resource</a>@endallowed
+        @allowed('knowledge.create')<a class="btn btn-light" href="{{ route('admin.knowledge.create', ['type' => 'factcheck']) }}">+ Fact check</a>@endallowed
+        @allowed('announcements.create')<a class="btn btn-light" href="{{ route('admin.announcements.create') }}">+ Announcement</a>@endallowed
     </div>
 </div>
 @allowed('messages.view')

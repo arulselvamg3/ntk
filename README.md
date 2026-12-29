@@ -55,3 +55,17 @@ Note: scheme/page rich text is rendered as HTML — only give admin accounts to 
 - Nobody can hand out more than they have: a non-super user can only assign roles / tick permissions they hold themselves, cannot edit their own role, and cannot touch super admins.
 - **Activity log**: sign-ins (including failed and blocked ones), every add/edit/delete, and refused access attempts, with user, section, item and IP.
 - Passwords pasted in from online "bcrypt generators" (`$2a$` / `$2b$`) are accepted once and upgraded automatically on the next sign-in.
+
+## IT Wing cadre portal
+
+A separate sign-in for party cadres at `/portal` (guard `cadre`; cadres can never open `/admin`).
+
+- **Register & verify** — cadres register at `/portal/register` (mobile number is their login). They wait on a status page until a CMS user verifies them in **Admin → Cadres** (or rejects / suspends, with a note the cadre sees). Export the list as CSV for Excel.
+- **Portal roles** — *Member* (library, facts, forum, suggestions) · *Content creator* (also creator-only resources) · *Moderator* (also pins, locks and hides forum posts). Set per cadre in Admin → Cadres.
+- **Resource library** — verified videos, images, documents and audio with "how to use it" notes and sources. Uploaded files are stored privately (`storage/app/private`) and only verified cadres can download them; every download is counted. Big videos: paste a Google Drive / YouTube link instead (`PORTAL_MAX_UPLOAD_KB`, default 10 MB).
+- **Facts & policy** (`/knowledge`) — ideology, governance models, problem & solution notes and fact checks (claim + verdict), each with key facts and a source list. Articles are public or cadres-only.
+- **Forum** — boards (managed in Admin → Forum Boards) where cadres share links to the reels and shorts they published, ask for feedback, give "support" and flag problems. Moderation in the portal (moderators) and in Admin → Forum.
+- **Announcements**, **Suggestions & feedback** (the IT Wing replies, cadres see the reply) and **Portal reports** (activity per day, cadres by district, top resources, most active cadres).
+- CMS permissions for all of this are new modules in **Roles & Permissions** (group "IT Wing"). Starter roles: *IT Wing Coordinator*, *Fact-check Team*, *Forum Moderator* (`php artisan db:seed --class=PortalSeeder`).
+
+Tests run on a separate MySQL database `ntk_test` (create it once; see `phpunit.xml`): `php artisan test`.

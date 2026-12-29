@@ -32,12 +32,15 @@
             <a href="{{ route('schemes.index') }}" class="{{ request()->routeIs('schemes.*', 'topic') ? 'on' : '' }}">@icon('scroll') {{ __('Schemes') }}</a>
             <a href="{{ route('gallery') }}" class="{{ request()->routeIs('gallery') ? 'on' : '' }}">@icon('image') {{ __('Photos') }}</a>
             <a href="{{ route('leaders') }}" class="{{ request()->routeIs('leaders') ? 'on' : '' }}">@icon('people') {{ __('Leaders') }}</a>
+            <a href="{{ route('knowledge.index') }}" class="{{ request()->routeIs('knowledge.*') ? 'on' : '' }}">@icon('shield') {{ __('Facts') }}</a>
+            <a href="{{ route('portal.dashboard') }}" class="extra {{ request()->is('portal*') ? 'on' : '' }}">@icon('chat') {{ __('IT Wing portal') }}</a>
             @foreach($menuPages as $mp)
                 <a href="{{ route('page', $mp) }}" class="extra {{ request()->is('p/'.$mp->slug) ? 'on' : '' }}">@icon('info') {{ $mp->tr('title') }}</a>
             @endforeach
             <a href="{{ route('join') }}" class="btn btn-sm">@icon('hand') {{ __('Join') }}</a>
         </nav>
         <div class="tools">
+            <a class="tool itw {{ request()->is('portal*') ? 'on' : '' }}" href="{{ route('portal.dashboard') }}" title="{{ __('IT Wing portal for cadres') }}">@icon('chat')<span>{{ __('IT Wing') }}</span></a>
             <a class="tool" href="{{ route('lang', app()->getLocale() === 'ta' ? 'en' : 'ta') }}" title="{{ __('Change language') }}">{{ app()->getLocale() === 'ta' ? 'EN' : 'தமிழ்' }}</a>
             <button class="tool size" data-textsize title="{{ __('Bigger text') }}" aria-label="{{ __('Bigger text') }}">அ+</button>
             <button class="menu-btn" aria-label="{{ __('Open menu') }}" aria-expanded="false" aria-controls="site-nav">@icon('menu')</button>
@@ -72,6 +75,8 @@
                     <li><a href="{{ route('videos.index', ['type' => 'speech']) }}">{{ __('Speeches') }}</a></li>
                     <li><a href="{{ route('schemes.index') }}">{{ __('All schemes') }}</a></li>
                     <li><a href="{{ route('gallery') }}">{{ __('Photos') }}</a></li>
+                    <li><a href="{{ route('knowledge.index') }}">{{ __('Facts & policy') }}</a></li>
+                    <li><a href="{{ route('knowledge.index', ['type' => 'factcheck']) }}">{{ __('Fact checks') }}</a></li>
                 </ul>
             </div>
             <div>
@@ -80,6 +85,8 @@
                     @foreach($menuPages as $mp)<li><a href="{{ route('page', $mp) }}">{{ $mp->tr('title') }}</a></li>@endforeach
                     <li><a href="{{ route('leaders') }}">{{ __('Leaders') }}</a></li>
                     <li><a href="{{ route('contact') }}">{{ __('Contact us') }}</a></li>
+                    <li><a href="{{ route('portal.dashboard') }}">{{ __('IT Wing portal') }}</a></li>
+                    <li><a href="{{ route('portal.register') }}">{{ __('Register as a cadre') }}</a></li>
                 </ul>
             </div>
             <div>

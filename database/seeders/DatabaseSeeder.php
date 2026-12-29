@@ -30,6 +30,7 @@ class DatabaseSeeder extends Seeder
 
         // Starter roles for the CMS user access control (Users → Roles & Permissions).
         $this->call(RoleSeeder::class);
+        $this->call(PortalSeeder::class); // IT Wing portal: forum boards + IT Wing roles
 
         // Text left empty here falls back to the built-in (translated) wording.
         Setting::put([
