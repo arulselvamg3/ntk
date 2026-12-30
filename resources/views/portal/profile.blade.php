@@ -8,13 +8,12 @@
         @csrf @method('PUT')
         <h2>{{ __('My details') }}</h2>
         <div class="field"><label for="name">{{ __('Your name') }} *</label><input id="name" name="name" value="{{ old('name', $me->name) }}" required maxlength="120"></div>
-        <div class="field"><label>{{ __('Mobile number') }}</label><input value="{{ $me->phone }}" disabled><small class="muted">{{ __('To change your number, ask the IT Wing.') }}</small></div>
         <div class="form-row">
-            <div class="field"><label for="district">{{ __('District') }} *</label>
-                <select id="district" name="district" required>@foreach(\App\Support\Portal::districts() as $d)<option value="{{ $d }}" @selected(old('district', $me->district) === $d)>{{ __($d) }}</option>@endforeach</select></div>
-            <div class="field"><label for="constituency">{{ __('Assembly constituency') }}</label><input id="constituency" name="constituency" value="{{ old('constituency', $me->constituency) }}" maxlength="120"></div>
+            <div class="field"><label for="email">{{ __('Email') }} *</label><input id="email" name="email" type="email" value="{{ old('email', $me->email) }}" required>@error('email')<div class="error">{{ $message }}</div>@enderror</div>
+            <div class="field"><label for="phone">{{ __('Mobile number') }} <span class="muted">({{ __('optional') }})</span></label><input id="phone" name="phone" type="tel" inputmode="tel" value="{{ old('phone', $me->phone) }}" maxlength="20" autocomplete="tel">@error('phone')<div class="error">{{ $message }}</div>@enderror</div>
         </div>
-        <div class="field"><label for="email">{{ __('Email') }} *</label><input id="email" name="email" type="email" value="{{ old('email', $me->email) }}" required>@error('email')<div class="error">{{ $message }}</div>@enderror</div>
+        @include('portal.partials.place-fields', ['c' => $me])
+        <div class="field"><label for="constituency">{{ __('Assembly constituency') }}</label><input id="constituency" name="constituency" value="{{ old('constituency', $me->constituency) }}" maxlength="120"></div>
         <div class="field"><label for="about">{{ __('What can you do?') }}</label><textarea id="about" name="about" rows="3" maxlength="500">{{ old('about', $me->about) }}</textarea></div>
         <div class="form-row">
             @foreach(['youtube' => 'YouTube', 'instagram' => 'Instagram', 'facebook' => 'Facebook', 'x' => 'X (Twitter)'] as $k => $label)

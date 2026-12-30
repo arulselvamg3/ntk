@@ -111,6 +111,43 @@ class Portal
         return $out;
     }
 
+    /** Countries for cadres who live abroad: where most Tamils live first, then the rest A–Z. */
+    public const COUNTRIES = [
+        'Sri Lanka', 'Malaysia', 'Singapore', 'United Arab Emirates', 'Saudi Arabia', 'Qatar', 'Kuwait', 'Oman', 'Bahrain',
+        'United Kingdom', 'Canada', 'United States', 'Australia', 'France', 'Germany', 'Switzerland', 'Mauritius', 'South Africa',
+        'Austria', 'Bangladesh', 'Belgium', 'Brunei', 'China', 'Denmark', 'Fiji', 'Finland', 'Hong Kong', 'Indonesia', 'Ireland', 'Israel',
+        'Italy', 'Japan', 'Jordan', 'Kenya', 'Maldives', 'Myanmar', 'Nepal', 'Netherlands', 'New Zealand', 'Nigeria', 'Norway', 'Philippines',
+        'Poland', 'Portugal', 'Réunion', 'Russia', 'Seychelles', 'South Korea', 'Spain', 'Sweden', 'Thailand', 'Turkey', 'Vietnam', 'Other country',
+    ];
+
+    /**
+     * Where a cadre lives, from a register / profile / admin form: Tamil Nadu (district required) or abroad (country required,
+     * native district optional). Also tidies the mobile number, which is optional. Returns the validated fields.
+     */
+    public static function placeAndPhone(\Illuminate\Http\Request $request, ?int $ignoreId = null, bool $districtRequired = true): array
+    {
+        $abroad = $request->input('lives') === 'abroad';
+        $phone = \App\Http\Controllers\Portal\AuthController::normalisePhone($request->input('phone'));
+        $request->merge(['phone' => $phone !== '' ? $phone : null]);
+
+        $d = $request->validate([
+            'lives' => 'nullable|in:tn,abroad',
+            'phone' => ['nullable', $abroad ? 'digits_between:6,15' : 'digits_between:10,15', \Illuminate\Validation\Rule::unique('cadres', 'phone')->ignore($ignoreId)],
+            'country' => [$abroad ? 'required' : 'nullable', \Illuminate\Validation\Rule::in(self::COUNTRIES)],
+            'district' => [$abroad || ! $districtRequired ? 'nullable' : 'required', \Illuminate\Validation\Rule::in(self::districts())],
+        ], [
+            'phone.unique' => __('This mobile number is already registered. Please sign in.'),
+            'phone.digits_between' => __('Please check the mobile number.'),
+            'country.required' => __('Please choose the country you live in.'),
+        ]);
+        unset($d['lives']);
+        if (! $abroad) {
+            $d['country'] = null;
+        }
+
+        return $d;
+    }
+
     public static function districts(): array
     {
         return ['Ariyalur', 'Chengalpattu', 'Chennai', 'Coimbatore', 'Cuddalore', 'Dharmapuri', 'Dindigul', 'Erode', 'Kallakurichi',

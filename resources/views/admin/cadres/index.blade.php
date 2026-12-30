@@ -27,8 +27,8 @@
             <tr>
                 <td><b>{{ $c->name }}</b>@if($c->about)<br><small class="muted">{{ \Illuminate\Support\Str::limit($c->about, 70) }}</small>@endif
                     @if($c->socialLinks())<br><small>@foreach($c->socialLinks() as $k => $u)<a href="{{ $u }}" target="_blank" rel="noopener nofollow">{{ ucfirst($k) }}</a> @endforeach</small>@endif</td>
-                <td><a href="tel:{{ $c->phone }}">{{ $c->phone }}</a>@if($c->email)<br><small>{{ $c->email }}</small>@endif</td>
-                <td>{{ $c->district }}@if($c->constituency)<br><small>{{ $c->constituency }}</small>@endif</td>
+                <td>@if($c->phone)<a href="tel:{{ $c->phone }}">{{ $c->phone }}</a><br>@endif<small>{{ $c->email }}</small></td>
+                <td>@if($c->country)<span class="pill gold">{{ $c->country }}</span>@if($c->district)<br><small>from {{ $c->district }}</small>@endif @else{{ $c->district }}@endif @if($c->constituency)<br><small>{{ $c->constituency }}</small>@endif</td>
                 <td><span class="role-tag {{ $c->level === 'member' ? 'none' : '' }}">{{ $c->level_label }}</span></td>
                 <td><span class="state {{ $c->status }}">{{ $c->status_label }}</span><br><small class="muted">Registered {{ $c->created_at->format('d M Y') }}</small></td>
                 <td class="actions">

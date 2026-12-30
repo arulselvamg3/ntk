@@ -1533,3 +1533,10 @@ p.small { font-size: .9rem; margin: -6px 0 12px; }
     .footer .footer-bottom .container { flex-direction: column; gap: 4px; }
 }
 .freach .socials a { width: 36px; height: 36px; } .freach .socials .i { width: 17px; height: 17px; }
+
+/* Where do you live? (register / profile) */
+[data-abroad][hidden], [data-tn][hidden] { display: none !important; }
+.seg-radio { display: flex; flex-wrap: wrap; gap: 8px; }
+.seg-radio label { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 14px; background: var(--mist); font-weight: 700; cursor: pointer; }
+.seg-radio label:has(input:checked) { background: #fff; box-shadow: inset 0 0 0 2px var(--red); }
+.seg-radio input { width: 18px; height: 18px; accent-color: var(--red); }

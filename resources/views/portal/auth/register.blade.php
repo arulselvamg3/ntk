@@ -20,27 +20,20 @@
                 <div class="field"><label for="name">{{ __('Your name') }} *</label>
                     <input id="name" name="name" value="{{ old('name') }}" required maxlength="120" autocomplete="name">
                     @error('name')<div class="error">{{ $message }}</div>@enderror</div>
-                <div class="field"><label for="phone">{{ __('Mobile number') }} *</label>
-                    <input id="phone" name="phone" type="tel" inputmode="numeric" value="{{ old('phone') }}" required maxlength="20" autocomplete="tel">
-                    @error('phone')<div class="error">{{ $message }}</div>@enderror</div>
-            </div>
-            <div class="form-row">
-                <div class="field"><label for="district">{{ __('District') }} *</label>
-                    <select id="district" name="district" required>
-                        <option value="">{{ __('Choose') }}</option>
-                        @foreach(\App\Support\Portal::districts() as $d)<option value="{{ $d }}" @selected(old('district') === $d)>{{ __($d) }}</option>@endforeach
-                    </select>
-                    @error('district')<div class="error">{{ $message }}</div>@enderror</div>
-                <div class="field"><label for="constituency">{{ __('Assembly constituency') }}</label>
-                    <input id="constituency" name="constituency" value="{{ old('constituency') }}" maxlength="120"></div>
-            </div>
-            <div class="form-row">
                 <div class="field"><label for="email">{{ __('Email') }} *</label>
                     <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" required>
                     @error('email')<div class="error">{{ $message }}</div>@enderror</div>
+            </div>
+            <div class="form-row">
+                <div class="field"><label for="phone">{{ __('Mobile number') }} <span class="muted">({{ __('optional') }})</span></label>
+                    <input id="phone" name="phone" type="tel" inputmode="tel" value="{{ old('phone') }}" maxlength="20" autocomplete="tel" placeholder="{{ __('With country code if abroad') }}">
+                    @error('phone')<div class="error">{{ $message }}</div>@enderror</div>
                 <div class="field"><label for="member_id">{{ __('Party membership number') }} <span class="muted">({{ __('optional') }})</span></label>
                     <input id="member_id" name="member_id" value="{{ old('member_id') }}" maxlength="60"></div>
             </div>
+            @include('portal.partials.place-fields')
+            <div class="field"><label for="constituency">{{ __('Assembly constituency') }} <span class="muted">({{ __('optional') }})</span></label>
+                <input id="constituency" name="constituency" value="{{ old('constituency') }}" maxlength="120"></div>
             <div class="field"><label for="about">{{ __('What can you do?') }} <span class="muted">({{ __('editing, design, voice-over, writing…') }})</span></label>
                 <textarea id="about" name="about" rows="3" maxlength="500">{{ old('about') }}</textarea></div>
 

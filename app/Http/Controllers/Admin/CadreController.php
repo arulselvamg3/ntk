@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Portal\AuthController as PortalAuth;
 use App\Models\Cadre;
 use App\Support\Portal;
 use Illuminate\Http\Request;
@@ -83,9 +82,9 @@ class CadreController extends AdminController
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel shows Tamil names correctly
-            fputcsv($out, ['Name', 'Phone', 'Email', 'District', 'Constituency', 'Member ID', 'Status', 'Level', 'Registered', 'Verified', 'Verified by', 'Last sign-in']);
+            fputcsv($out, ['Name', 'Phone', 'Email', 'District', 'Country (if abroad)', 'Constituency', 'Member ID', 'Status', 'Level', 'Registered', 'Verified', 'Verified by', 'Last sign-in']);
             foreach ($rows as $c) {
-                fputcsv($out, [$c->name, $c->phone, $c->email, $c->district, $c->constituency, $c->member_id, $c->status_label, $c->level_label,
+                fputcsv($out, [$c->name, $c->phone, $c->email, $c->district, $c->country, $c->constituency, $c->member_id, $c->status_label, $c->level_label,
                     $c->created_at?->format('Y-m-d'), $c->verified_at?->format('Y-m-d'), $c->verifier?->name, $c->last_login_at?->format('Y-m-d H:i')]);
             }
             fclose($out);
@@ -104,12 +103,10 @@ class CadreController extends AdminController
 
     private function data(Request $request, ?Cadre $c = null): array
     {
-        $request->merge(['phone' => PortalAuth::normalisePhone($request->input('phone'))]);
+        $place = Portal::placeAndPhone($request, $c?->id, false);
         $d = $request->validate([
             'name' => 'required|string|max:120',
-            'phone' => ['required', 'digits_between:10,15', Rule::unique('cadres', 'phone')->ignore($c?->id)],
             'email' => ['nullable', 'email', 'max:190', Rule::unique('cadres', 'email')->ignore($c?->id)],
-            'district' => ['nullable', Rule::in(Portal::districts())],
             'constituency' => 'nullable|string|max:120',
             'member_id' => 'nullable|string|max:60',
             'about' => 'nullable|string|max:500',
@@ -121,6 +118,10 @@ class CadreController extends AdminController
             'password' => [$c ? 'nullable' : 'required', 'string', 'min:8'],
         ]);
         $d['socials'] = array_filter($d['socials'] ?? []);
+        $d += $place;
+        if (! $d['phone'] && ! $d['email']) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['email' => 'Give a mobile number or an email: the cadre signs in with one of them.']);
+        }
         if (empty($d['password'])) {
             unset($d['password']);
         }

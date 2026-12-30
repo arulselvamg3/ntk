@@ -8,7 +8,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 /** A registered party cadre who signs in to the IT Wing portal (guard "cadre"). */
 class Cadre extends Authenticatable
 {
-    protected $fillable = ['name', 'phone', 'email', 'district', 'constituency', 'member_id', 'about', 'socials',
+    protected $fillable = ['name', 'phone', 'email', 'district', 'country', 'constituency', 'member_id', 'about', 'socials',
         'password', 'status', 'level', 'status_note', 'verified_at', 'verified_by', 'last_login_at'];
 
     protected $hidden = ['password', 'remember_token'];
@@ -87,6 +87,17 @@ class Cadre extends Authenticatable
     public function getStatusLabelAttribute(): string
     {
         return Portal::STATUSES[$this->status] ?? ucfirst((string) $this->status);
+    }
+
+    /** Where they are: the district, or the country for cadres living abroad. */
+    public function getPlaceAttribute(): ?string
+    {
+        return $this->country ? __($this->country) : ($this->district ? __($this->district) : null);
+    }
+
+    public function isAbroad(): bool
+    {
+        return (bool) $this->country;
     }
 
     public function getInitialAttribute(): string

@@ -365,10 +365,36 @@ class ItWingPortalTest extends TestCase
         $c = $this->cadre(['phone' => '9111111111']);
         $this->actingAs($c, 'cadre')->put('/portal/profile', ['name' => 'New Name', 'email' => 'new@test.local', 'district' => 'Erode', 'phone' => '9000000000'])->assertRedirect();
         $this->assertSame('New Name', $c->fresh()->name);
-        $this->assertSame('9111111111', $c->fresh()->phone, 'phone cannot be changed by the cadre');
+        $this->assertSame('9000000000', $c->fresh()->phone, 'cadres may add or change their own number');
+        $this->put('/portal/profile', ['name' => 'New Name', 'email' => 'new@test.local', 'lives' => 'abroad', 'country' => 'Singapore', 'phone' => '+65 9123 4567'])->assertSessionHasNoErrors();
+        $this->assertSame(['Singapore', '6591234567'], [$c->fresh()->country, $c->fresh()->phone]);
+        $this->put('/portal/profile', ['name' => 'New Name', 'email' => 'new@test.local', 'lives' => 'tn', 'country' => 'Singapore', 'district' => 'Erode', 'phone' => ''])->assertSessionHasNoErrors();
+        $this->assertSame([null, null, 'Erode'], [$c->fresh()->country, $c->fresh()->phone, $c->fresh()->district], 'back home: no country; number removed');
 
         $this->put('/portal/profile/password', ['current_password' => 'wrong', 'password' => 'newpass12', 'password_confirmation' => 'newpass12'])->assertSessionHasErrors('current_password');
         $this->put('/portal/profile/password', ['current_password' => 'password1', 'password' => 'newpass12', 'password_confirmation' => 'newpass12'])->assertSessionHasNoErrors();
         $this->assertTrue(\Illuminate\Support\Facades\Hash::check('newpass12', $c->fresh()->password));
+    }
+
+    public function test_register_without_a_phone_and_from_abroad(): void
+    {
+        $base = ['name' => 'Malar', 'email' => 'malar@test.local', 'password' => 'password1', 'password_confirmation' => 'password1', 'pledge' => '1'];
+
+        $this->post('/portal/register', $base + ['lives' => 'abroad'])->assertSessionHasErrors('country');
+        $this->post('/portal/register', $base + ['lives' => 'tn'])->assertSessionHasErrors('district');
+        $this->post('/portal/register', $base + ['lives' => 'abroad', 'country' => 'Atlantis'])->assertSessionHasErrors('country');
+
+        $this->post('/portal/register', $base + ['lives' => 'abroad', 'country' => 'Malaysia'])->assertSessionHasNoErrors()->assertRedirect('/portal');
+        $m = Cadre::where('email', 'malar@test.local')->sole();
+        $this->assertSame(['Malaysia', null, null], [$m->country, $m->district, $m->phone]);
+        $this->get('/portal')->assertSee('malar@test.local'); // pending page: "we will email you"
+        auth('cadre')->logout();
+
+        $this->post('/portal/register', ['name' => 'Kani', 'email' => 'kani@test.local', 'district' => 'Salem', 'password' => 'password1', 'password_confirmation' => 'password1', 'pledge' => '1'])
+            ->assertSessionHasNoErrors();
+        $this->assertNull(Cadre::where('email', 'kani@test.local')->value('phone'));
+        $this->assertSame(2, Cadre::whereNull('phone')->count(), 'many cadres may have no number');
+        auth('cadre')->logout();
+        $this->get('/portal/register')->assertOk()->assertSee('Abroad (migrant)')->assertSee('Malaysia');
     }
 }

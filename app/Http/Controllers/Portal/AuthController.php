@@ -18,13 +18,10 @@ class AuthController extends Controller
 
     public function register(Request $request)
     {
-        $request->merge(['phone' => self::normalisePhone($request->input('phone'))]);
-
+        $place = Portal::placeAndPhone($request);
         $d = $request->validate([
             'name' => 'required|string|max:120',
-            'phone' => 'required|digits_between:10,15|unique:cadres,phone',
             'email' => 'required|email|max:190|unique:cadres,email',
-            'district' => ['required', Rule::in(Portal::districts())],
             'constituency' => 'nullable|string|max:120',
             'member_id' => 'nullable|string|max:60',
             'about' => 'nullable|string|max:500',
@@ -33,13 +30,13 @@ class AuthController extends Controller
             'password' => 'required|string|min:8|confirmed',
             'pledge' => 'accepted',
         ], [
-            'phone.unique' => __('This mobile number is already registered. Please sign in.'),
             'email.required' => __('Please enter your email. You can sign in with it and reset your password if you forget it.'),
             'email.unique' => __('This email is already registered. Please sign in.'),
             'pledge.accepted' => __('Please accept the pledge to continue.'),
         ]);
 
         unset($d['pledge']);
+        $d += $place;
         $d['socials'] = array_filter($d['socials'] ?? []);
         $d['status'] = 'pending';
         $d['level'] = 'member';

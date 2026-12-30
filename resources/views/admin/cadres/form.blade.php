@@ -7,16 +7,14 @@
         <div class="box">
             <div class="row2">
                 <div class="field"><label>Name *</label><input type="text" name="name" value="{{ old('name', $item->name) }}" required></div>
-                <div class="field"><label>Mobile number *</label><input type="text" name="phone" value="{{ old('phone', $item->phone) }}" required><div class="hint">The cadre signs in with this number.</div></div>
+                <div class="field"><label>Mobile number</label><input type="text" name="phone" value="{{ old('phone', $item->phone) }}"><div class="hint">Optional. The cadre can sign in with this number or the email.</div></div>
             </div>
             <div class="row2">
                 <div class="field"><label>Email</label><input type="email" name="email" value="{{ old('email', $item->email) }}"></div>
                 <div class="field"><label>Party membership number</label><input type="text" name="member_id" value="{{ old('member_id', $item->member_id) }}"></div>
             </div>
-            <div class="row2">
-                <div class="field"><label>District</label><select name="district"><option value="">—</option>@foreach(\App\Support\Portal::districts() as $d)<option @selected(old('district', $item->district) === $d)>{{ $d }}</option>@endforeach</select></div>
-                <div class="field"><label>Assembly constituency</label><input type="text" name="constituency" value="{{ old('constituency', $item->constituency) }}"></div>
-            </div>
+            @include('portal.partials.place-fields', ['c' => $item, 'admin' => true])
+            <div class="field"><label>Assembly constituency</label><input type="text" name="constituency" value="{{ old('constituency', $item->constituency) }}"></div>
             <div class="field"><label>Skills / about</label><textarea name="about" rows="3">{{ old('about', $item->about) }}</textarea></div>
             <div class="row2">
                 @foreach(['youtube' => 'YouTube', 'instagram' => 'Instagram', 'facebook' => 'Facebook', 'x' => 'X (Twitter)'] as $k => $label)

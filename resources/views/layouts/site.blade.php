@@ -45,7 +45,7 @@
                 <div class="nav-me">
                     <div class="me-id">
                         <span class="avatar">{{ $cadreMe->initial }}</span>
-                        <span><b>{{ $cadreMe->name }}</b>@include('portal.partials.level', ['c' => $cadreMe])<small>{{ __('IT Wing portal') }}@if($cadreMe->district) · {{ __($cadreMe->district) }}@endif</small></span>
+                        <span><b>{{ $cadreMe->name }}</b>@include('portal.partials.level', ['c' => $cadreMe])<small>{{ __('IT Wing portal') }}@if($cadreMe->place) · {{ $cadreMe->place }}@endif</small></span>
                     </div>
                     <div class="me-links">
                         @foreach([['portal.dashboard', 'grid', 'My dashboard', 'portal.dashboard'], ['portal.updates', 'mic', 'Party news', 'portal.updates'], ['portal.library.calendar', 'calendar', 'Videos & files', 'portal.library*'], ['portal.feed', 'film', 'Feed', 'portal.feed'], ['portal.forum', 'chat', 'Discuss', 'portal.forum*'], ['portal.cadres', 'people', 'Cadres', 'portal.cadres'], ['portal.suggestions', 'bulb', 'Suggestions', 'portal.suggestions*'], ['portal.profile', 'user', 'Profile', 'portal.profile*']] as [$r, $ic, $l, $m])
@@ -82,7 +82,7 @@
                     <div class="me-pop">
                         <div class="me-id">
                             <span class="avatar">{{ $cadreMe->initial }}</span>
-                            <span><b>{{ $cadreMe->name }}</b>@include('portal.partials.level', ['c' => $cadreMe])<small>{{ __('IT Wing portal') }}@if($cadreMe->district) · {{ __($cadreMe->district) }}@endif</small></span>
+                            <span><b>{{ $cadreMe->name }}</b>@include('portal.partials.level', ['c' => $cadreMe])<small>{{ __('IT Wing portal') }}@if($cadreMe->place) · {{ $cadreMe->place }}@endif</small></span>
                         </div>
                         <a href="{{ route('portal.dashboard') }}">@icon('grid') {{ __('My dashboard') }}</a>
                         <a href="{{ route('portal.updates') }}">@icon('mic') {{ __('Party news') }}</a>

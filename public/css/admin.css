@@ -312,3 +312,4 @@ td small, td .muted { overflow-wrap: anywhere; }
 .foot-links [data-push-toggle]:hover, .foot-links [data-pwa-install]:hover { background: rgba(255,255,255,.1); }
 .foot-links [data-push-toggle].is-on { color: #8ee0a8; }
 .foot-links [data-push-toggle][data-state="blocked"] { color: #ffb4a8; }
+[data-abroad][hidden], [data-tn][hidden] { display: none !important; }

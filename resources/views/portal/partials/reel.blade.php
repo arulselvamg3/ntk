@@ -10,7 +10,7 @@
         <span class="rt-foot">
             <span class="rt-who"><span class="avatar sm">{{ $t->cadre?->initial ?? '?' }}</span><b>{{ $t->cadre?->name ?? __('Former member') }}</b></span>
             <span class="rt-cap">{{ $t->title }}</span>
-            <small>{{ $t->created_at->diffForHumans() }}@if($t->cadre?->district) · {{ __($t->cadre->district) }}@endif</small>
+            <small>{{ $t->created_at->diffForHumans() }}@if($t->cadre?->place) · {{ $t->cadre->place }}@endif</small>
         </span>
     </a>
     <a class="rt-chat" href="{{ route('portal.forum.thread', $t) }}" title="{{ __('Comments') }}" aria-label="{{ __('Comments') }}: {{ $t->reply_count }}">@icon('chat') {{ $t->reply_count }}</a>
