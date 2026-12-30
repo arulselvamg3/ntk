@@ -228,7 +228,7 @@ class ItWingPortalTest extends TestCase
 
         $this->actingAs($c, 'cadre')->get('/portal/updates')->assertOk()->assertSee('Share the rally clip today')->assertSee('NTK IT Wing');
         $this->get('/portal/forum')->assertOk()->assertDontSee('<h3>Share the rally clip today', false);
-        $this->get('/portal')->assertSee('Share the rally clip today');
+        $this->get('/portal')->assertOk()->assertSee('Party news'); // the dashboard links to it as a tile
         $this->post("/portal/forum/t/{$u->id}/reply", ['body' => 'Done in Madurai!'])->assertRedirect();
         $this->assertSame(1, $u->fresh()->reply_count);
         $this->delete("/portal/forum/thread/{$u->id}")->assertForbidden();
@@ -357,7 +357,7 @@ class ItWingPortalTest extends TestCase
         $this->assertStringNotContainsString('javascript:alert', $page->getContent());
 
         $this->get('/portal/cadres?social=1')->assertSee('Selvi')->assertDontSee('Arul</b> <small class="muted">', false); // no social links, so my own card is filtered out
-        $this->get('/portal')->assertSee('Selvi')->assertSee('https://instagram.com/selvi');
+        $this->get('/portal/cadres')->assertSee('Selvi')->assertSee('https://instagram.com/selvi');
     }
 
     public function test_profile_update_and_password_change(): void

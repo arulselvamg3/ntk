@@ -21,6 +21,7 @@ class FeedController extends Controller
             ->when($show === 'today', fn ($q) => $q->where('created_at', '>=', now()->startOfDay()))
             ->when($show === 'mine', fn ($q) => $q->where('cadre_id', $me->id))
             ->when($resource, fn ($q) => $q->where('resource_id', $resource->id))
+            ->tap(fn ($q) => \App\Support\ListFilter::threads($q, $request))
             ->latest()->paginate(18)->withQueryString();
 
         return view('portal.feed', [

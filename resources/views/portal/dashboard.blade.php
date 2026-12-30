@@ -1,81 +1,58 @@
 @extends('layouts.portal')
-@section('title', __('Today'))
+@section('title', __('My dashboard'))
 @section('heading', __('Vanakkam, :name', ['name' => \Illuminate\Support\Str::before($cadre->name, ' ')]))
-@section('sub', __('Pick a video or file, make your post, share it here.'))
+@section('sub', __('Your work at a glance. Pick a day to see its videos.'))
 
 @section('portal')
+@php
+    $periodLabel = $period === 'date' ? $from->translatedFormat('j M Y') : __(\App\Http\Controllers\Portal\DashboardController::PERIODS[$period]);
+    $keep = fn (array $extra = []) => array_filter($extra + request()->only(['period', 'date']));
+@endphp
+
+{{-- Period filter --}}
+<form class="dfilter" method="get" action="{{ route('portal.dashboard') }}">
+    <nav class="chips" aria-label="{{ __('Period') }}">
+        @foreach(\App\Http\Controllers\Portal\DashboardController::PERIODS as $k => $label)
+            <a href="{{ route('portal.dashboard', $k === 'today' ? [] : ['period' => $k]) }}" class="chip {{ $period === $k ? 'on' : '' }}">@icon($k === 'today' ? 'clock' : 'calendar') {{ __($label) }}</a>
+        @endforeach
+    </nav>
+    <label class="pickday {{ $period === 'date' ? 'on' : '' }}">@icon('calendar')
+        <span class="sr-only">{{ __('Pick a date') }}</span>
+        <input type="date" name="date" value="{{ $period === 'date' ? $from->toDateString() : '' }}" max="{{ now()->addMonth()->toDateString() }}" onchange="this.form.submit()">
+    </label>
+</form>
+
+{{-- My numbers for the period: tap to filter the videos below --}}
 <div class="pstats">
-    <a href="{{ route('portal.library.calendar') }}"><span class="ic" style="--c:#0f8b8d">@icon('calendar')</span><b>{{ $mine['downloads'] }}</b><small>{{ __('Videos I worked on') }}</small></a>
-    <a href="{{ route('portal.feed', ['show' => 'mine']) }}"><span class="ic" style="--c:#e3241b">@icon('film')</span><b>{{ $mine['reels'] }}</b><small>{{ __('Reels I posted') }}</small></a>
-    <a href="{{ route('portal.forum') }}"><span class="ic" style="--c:#3f51b5">@icon('chat')</span><b>{{ $mine['replies'] }}</b><small>{{ __('My replies') }}</small></a>
-    <a href="{{ route('portal.suggestions') }}"><span class="ic" style="--c:#e08e00">@icon('bulb')</span><b>{{ $mine['suggestions'] }}</b><small>{{ __('My suggestions') }}</small></a>
+    <a href="{{ route('portal.dashboard', $keep()) }}#videos" class="{{ !$status ? 'on' : '' }}"><span class="ic" style="--c:#0f8b8d">@icon('play')</span><b>{{ $stats['videos'] }}</b><small>{{ __('Videos') }} · {{ $periodLabel }}</small></a>
+    <a href="{{ route('portal.dashboard', $keep(['status' => 'done'])) }}#videos" class="{{ $status === 'done' ? 'on' : '' }}"><span class="ic" style="--c:#18a04f">@icon('check')</span><b>{{ $stats['done'] }}</b><small>{{ __('I finished') }}</small></a>
+    <a href="{{ route('portal.dashboard', $keep(['status' => 'todo'])) }}#videos" class="{{ $status === 'todo' ? 'on' : '' }}"><span class="ic" style="--c:#e08e00">@icon('clock')</span><b>{{ $stats['todo'] }}</b><small>{{ __('Still to do') }}</small></a>
+    <a href="{{ route('portal.feed', ['show' => 'mine']) }}"><span class="ic" style="--c:#e3241b">@icon('film')</span><b>{{ $stats['reels'] }}</b><small>{{ __('Reels I posted') }}</small></a>
 </div>
 
-<section class="todaytask">
-    <div class="head-row"><h2 class="h-sec">@icon('calendar') {{ __("Today's videos") }} <small class="muted">{{ now()->translatedFormat('j M') }}</small></h2>
-        <a class="more" href="{{ route('portal.library.calendar') }}">{{ __('Earlier days') }} @icon('arrow')</a></div>
-    @if($today->count())
+{{-- The IT Wing's videos for the period --}}
+<section id="videos" class="todaytask">
+    <div class="head-row"><h2 class="h-sec">@icon('play') {{ __('Videos') }} <small class="muted">{{ $periodLabel }}@if($status) · {{ $status === 'done' ? __('I finished') : __('Still to do') }}@endif</small></h2>
+        <a class="more" href="{{ route('portal.library.calendar') }}">{{ __('Calendar') }} @icon('arrow')</a></div>
+    @if($videos->count())
         <p class="muted tt-how">{{ __('For each video: 1. Watch  2. Share  3. Make your reel and add the link.') }}</p>
-        <div class="rgrid">@foreach($today as $r) @include('portal.partials.rcard', ['progress' => $todayProgress]) @endforeach</div>
+        <div class="rgrid four">@foreach($videos as $r) @include('portal.partials.rcard', ['progress' => $progress]) @endforeach</div>
+        {{ $videos->links() }}
     @else
-        <div class="empty slim">@icon('calendar'){{ __('No new video today yet. Check earlier days or the Feed.') }}</div>
+        <div class="empty slim">@icon('calendar'){{ $status === 'todo' ? __('Nothing left to do here. Well done!') : ($period === 'today' ? __('No new video today yet. Check earlier days or the Feed.') : __('No videos in this period.')) }}</div>
     @endif
 </section>
 
-@if($updates->count())
-    <div class="head-row"><h2 class="h-sec">@icon('mic') {{ __('Party news') }}</h2><a class="more" href="{{ route('portal.updates') }}">{{ __('See all') }} @icon('arrow')</a></div>
-    <div class="feed compact">@foreach($updates as $t) @include('portal.partials.fcard') @endforeach</div>
-@endif
-
-@if($announcements->count())
-    <h2 class="h-sec">@icon('mic') {{ __('From the IT Wing') }}</h2>
-    <div class="notices">
-        @foreach($announcements as $a)
-            <article class="notice {{ $a->is_pinned ? 'pinned' : '' }}">
-                <div class="nhead"><b>@if($a->is_pinned)@icon('pinned') @endif{{ $a->tr('title') }}</b><small>{{ $a->created_at->format('d M Y') }}</small></div>
-                @if($a->tr('body'))<p>{!! nl2br(e($a->tr('body'))) !!}</p>@endif
-                <div class="row-btns">
-                    @if($a->resource && $a->resource->visibleTo($cadre))<a class="btn btn-sm" href="{{ route('portal.library.show', $a->resource) }}">@icon('folder') {{ __('Open the resource') }}</a>@endif
-                    @if($a->link_url)<a class="btn btn-sm btn-line" href="{{ $a->link_url }}" target="_blank" rel="noopener">@icon('external') {{ __('Open link') }}</a>@endif
-                </div>
-            </article>
-        @endforeach
-    </div>
-@endif
-
-<div class="head-row"><h2 class="h-sec">@icon('folder') {{ __('New in the library') }}</h2><a class="more" href="{{ route('portal.library') }}">{{ __('See all') }} @icon('arrow')</a></div>
-@if($resources->count())
-    <div class="rgrid four">@foreach($resources as $r) @include('portal.partials.rcard') @endforeach</div>
-@else
-    <div class="empty">@icon('folder'){{ __('The IT Wing has not added resources yet.') }}</div>
-@endif
-
-<div class="head-row"><h2 class="h-sec">@icon('people') {{ __('Most active cadres') }} <small class="muted">({{ $cadreCount }})</small></h2><a class="more" href="{{ route('portal.cadres') }}">{{ __('See all') }} @icon('arrow')</a></div>
-@if($cadres->count())
-    <div class="cgrid">@foreach($cadres as $c) @include('portal.partials.cadre-card', ['rank' => $loop->iteration]) @endforeach</div>
-@else
-    <div class="empty">@icon('people'){{ __('Other verified cadres will appear here.') }}</div>
-@endif
-
-<div class="pgrid">
-    <div>
-        <div class="head-row"><h2 class="h-sec">@icon('chat') {{ __('Latest in the forum') }}</h2><a class="more" href="{{ route('portal.forum.create') }}">@icon('upload') {{ __('Share your work') }}</a></div>
-        @if($threads->count())
-            <div class="feed compact">@foreach($threads as $t) @include('portal.partials.fcard') @endforeach</div>
-        @else
-            <div class="empty">@icon('chat'){{ __('No discussions yet. Be the first to share!') }}</div>
-        @endif
-    </div>
-    <div>
-        <div class="head-row"><h2 class="h-sec">@icon('shield') {{ __('Facts & policy') }}</h2><a class="more" href="{{ route('knowledge.index') }}">{{ __('See all') }} @icon('arrow')</a></div>
-        <div class="mini">
-            @forelse($facts as $f)
-                <a href="{{ route('knowledge.show', $f) }}"><span class="ic" style="--c:{{ $f->type === 'factcheck' ? $f->verdict_color : '#0f8b8d' }}">@icon($f->type_icon)</span>
-                    <span>{{ $f->tr('title') }}<small class="muted" style="display:block">{{ __($f->type_label) }}</small></span></a>
-            @empty
-                <p class="muted">{{ __('Articles will appear here.') }}</p>
-            @endforelse
-        </div>
-    </div>
+{{-- Every page of the portal as a tile --}}
+<h2 class="h-sec">@icon('grid') {{ __('Go to') }}</h2>
+<div class="tiles">
+    <a href="{{ route('portal.updates') }}" style="--c:#e3241b"><span class="ic">@icon('mic')</span><b>{{ __('Party news') }}</b><small>{{ $tiles['news'] ? trans_choice(':count new today|:count new today', $tiles['news'], ['count' => $tiles['news']]) : __('Official posts') }}</small></a>
+    <a href="{{ route('portal.library.calendar') }}" style="--c:#0f8b8d"><span class="ic">@icon('calendar')</span><b>{{ __('Videos & files') }}</b><small>{{ trans_choice(':count today|:count today', $tiles['files'], ['count' => $tiles['files']]) }}</small></a>
+    <a href="{{ route('portal.feed') }}" style="--c:#c2185b"><span class="ic">@icon('film')</span><b>{{ __('Feed') }}</b><small>{{ trans_choice(':count reel today|:count reels today', $tiles['feed'], ['count' => $tiles['feed']]) }}</small></a>
+    <a href="{{ route('portal.forum') }}" style="--c:#3f51b5"><span class="ic">@icon('chat')</span><b>{{ __('Discuss') }}</b><small>{{ trans_choice(':count active today|:count active today', $tiles['discuss'], ['count' => $tiles['discuss']]) }}</small></a>
+    <a href="{{ route('portal.cadres') }}" style="--c:#6d4c41"><span class="ic">@icon('people')</span><b>{{ __('Most active cadres') }}</b><small>@if($tiles['top']){{ __('Top') }}: {{ \Illuminate\Support\Str::limit($tiles['top']->name, 18) }} · @endif{{ $tiles['cadres'] }} {{ __('Cadres') }}</small></a>
+    <a href="{{ route('portal.suggestions') }}" style="--c:#e08e00"><span class="ic">@icon('bulb')</span><b>{{ __('Suggestions') }}</b><small>{{ __('Mine') }}: {{ $tiles['suggestions'] }}</small></a>
+    <a href="{{ route('knowledge.index') }}" style="--c:#2e7d32"><span class="ic">@icon('shield')</span><b>{{ __('Facts & policy') }}</b><small>{{ trans_choice(':count article|:count articles', $tiles['facts'], ['count' => $tiles['facts']]) }}</small></a>
+    <a href="{{ route('portal.profile') }}" style="--c:#455a64"><span class="ic">@icon('user')</span><b>{{ __('Profile') }}</b><small>{{ $cadre->level_label }} · {{ __('My replies') }}: {{ $tiles['replies'] }}</small></a>
 </div>
 @endsection

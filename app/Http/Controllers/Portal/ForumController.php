@@ -34,7 +34,7 @@ class ForumController extends Controller
             ->when(! $me->isModerator(), fn ($q) => $q->visible())
             ->when($board, fn ($q) => $q->where('board_id', $board->id))
             ->when($request->boolean('mine'), fn ($q) => $q->where('cadre_id', $me->id))
-            ->when($request->q, fn ($q, $s) => $q->where(fn ($w) => $w->where('title', 'like', "%{$s}%")->orWhere('body', 'like', "%{$s}%")))
+            ->tap(fn ($q) => \App\Support\ListFilter::threads($q, $request))
             ->ordered()->paginate(15)->withQueryString();
 
         return view('portal.forum.index', [
@@ -50,11 +50,14 @@ class ForumController extends Controller
     }
 
     /** Official updates feed, newest first, grouped by day in the view. */
-    public function updates()
+    public function updates(Request $request)
     {
         return view('portal.forum.updates', [
+            'announcements' => \App\Models\Announcement::published()->with('resource')->orderByDesc('is_pinned')->latest()->take(4)->get(),
             'items' => ForumThread::official()->visible()->with(['user', 'board', 'resource'])
-                ->orderByDesc('is_pinned')->latest()->paginate(12),
+                ->when(trim((string) $request->q) !== '', fn ($q) => $q->where(fn ($w) => $w->where('title', 'like', '%'.trim($request->q).'%')->orWhere('body', 'like', '%'.trim($request->q).'%')))
+                ->tap(fn ($q) => \App\Support\ListFilter::dateRange($q, $request))
+                ->orderByDesc('is_pinned')->latest()->paginate(12)->withQueryString(),
         ]);
     }
 

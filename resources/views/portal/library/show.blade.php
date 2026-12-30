@@ -68,13 +68,25 @@
                 <div class="sbody">
                     <b>{{ __('Make your reel or post, then add the link') }}</b>
                     <small>{{ __('Use this video in your own style. Keep the facts the same. Paste the link of what you published.') }}</small>
-                    <form class="addlink" method="post" action="{{ route('portal.library.post', $item) }}">
+                    @php($rows = max(1, count(old('links', [[]]))))
+                    <form class="addlinks" method="post" action="{{ route('portal.library.post', $item) }}" data-addlinks>
                         @csrf
-                        <input type="url" name="link_url" value="{{ old('link_url') }}" required placeholder="https://www.instagram.com/reel/…" aria-label="{{ __('Link to what you published') }}">
-                        <input type="text" name="caption" value="{{ old('caption') }}" maxlength="500" placeholder="{{ __('A line about it (optional)') }}" aria-label="{{ __('A line about it (optional)') }}">
-                        <button class="btn btn-sm btn-green">@icon('upload') {{ __('Add to Feed') }}</button>
+                        <div class="al-rows">
+                            @for($i = 0; $i < $rows; $i++)
+                                <div class="addlink" data-row>
+                                    <input type="url" name="links[{{ $i }}][url]" value="{{ old("links.$i.url") }}" {{ $i === 0 ? 'required' : '' }} placeholder="https://www.instagram.com/reel/…" aria-label="{{ __('Link to what you published') }}">
+                                    <input type="text" name="links[{{ $i }}][caption]" value="{{ old("links.$i.caption") }}" maxlength="500" placeholder="{{ __('A line about it (optional)') }}" aria-label="{{ __('A line about it (optional)') }}">
+                                    <button type="button" class="al-del" data-del aria-label="{{ __('Remove') }}" @if($rows === 1) hidden @endif>@icon('close')</button>
+                                </div>
+                                @error("links.$i.url")<div class="error">{{ $message }}</div>@enderror
+                            @endfor
+                        </div>
+                        <div class="al-acts">
+                            <button type="button" class="btn btn-sm btn-line" data-add>@icon('plus') {{ __('Add another link') }}</button>
+                            <button class="btn btn-sm btn-green">@icon('upload') {{ __('Add to Feed') }}</button>
+                        </div>
                     </form>
-                    @error('link_url')<div class="error">{{ $message }}</div>@enderror
+                    @error('links')<div class="error">{{ $message }}</div>@enderror
                     @if($mine->count())
                         <div class="mylinks">@foreach($mine as $t)<a href="{{ $t->link_url }}" target="_blank" rel="noopener nofollow">@icon($t->platform[1] ?? 'external') {{ $t->platform[0] ?? __('Open link') }} <small>{{ $t->created_at->diffForHumans() }}</small></a>@endforeach</div>
                     @endif
@@ -131,6 +143,27 @@
         try { await navigator.clipboard.writeText(box.dataset.link); } catch (e) { prompt('{{ __('Copy this link') }}', box.dataset.link); }
         copy.querySelector('span').textContent = '{{ __('Copied!') }}'; log('copy');
     });
+    // Step 3: add more link rows (up to 10)
+    const al = box.querySelector('[data-addlinks]');
+    if (al) {
+        const rowsBox = al.querySelector('.al-rows'), addBtn = al.querySelector('[data-add]');
+        const renumber = () => {
+            const rows = rowsBox.querySelectorAll('[data-row]');
+            rows.forEach((r, i) => {
+                r.querySelectorAll('input').forEach((inp) => { inp.name = inp.name.replace(/links\[\d+\]/, 'links[' + i + ']'); });
+                r.querySelector('input[type=url]').required = i === 0;
+                r.querySelector('[data-del]').hidden = rows.length === 1;
+            });
+            addBtn.hidden = rows.length >= 10;
+        };
+        addBtn.addEventListener('click', () => {
+            const row = rowsBox.querySelector('[data-row]').cloneNode(true);
+            row.querySelectorAll('input').forEach((inp) => { inp.value = ''; });
+            rowsBox.appendChild(row); renumber(); row.querySelector('input[type=url]').focus();
+        });
+        rowsBox.addEventListener('click', (e) => { const d = e.target.closest('[data-del]'); if (d) { d.closest('[data-row]').remove(); renumber(); } });
+        renumber();
+    }
     const phone = box.querySelector('[data-local-share="phone"]');
     if (phone && navigator.share) {
         phone.hidden = false;

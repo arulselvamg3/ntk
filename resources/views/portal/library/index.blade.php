@@ -6,13 +6,8 @@
 @section('portal')
 <div class="libbar">
     @include('portal.library.views')
-    <form class="search" role="search">
-        @icon('search')
-        @foreach(request()->only(['kind', 'topic']) as $k => $v)<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endforeach
-        <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('Search the library') }}" aria-label="{{ __('Search the library') }}">
-        <button class="btn btn-sm">{{ __('Search') }}</button>
-    </form>
 </div>
+@include('portal.partials.filters', ['fields' => ['from'], 'placeholder' => __('Search the library'), 'keep' => ['kind', 'topic']])
 
 <div class="kinds">
     <a href="{{ route('portal.library', request()->except(['kind', 'page'])) }}" class="{{ !$kind ? 'on' : '' }}"><span class="ic">@icon('folder')</span><b>{{ __('All') }}</b><em>{{ $kindCounts->sum() }}</em></a>

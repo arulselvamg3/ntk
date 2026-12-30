@@ -8,7 +8,7 @@
     $officialPost = isset($thread) && $thread instanceof \App\Models\ForumThread && $thread->isOfficial(); // official posts belong under Party news
     // plain tabs in the order of the daily work: news, the day's videos, cadres' reels, talk; cadres, suggestions and profile live in the name menu at the top
     $tabs = [
-        ['portal.dashboard', 'grid', __('Today'), 'portal.dashboard'],
+        ['portal.dashboard', 'grid', __('My dashboard'), 'portal.dashboard'],
         ['portal.updates', 'mic', __('Party news'), $officialPost ? 'portal.forum.thread' : 'portal.updates'],
         ['portal.library.calendar', 'calendar', __('Videos & files'), 'portal.library*'],
         ['portal.feed', 'film', __('Feed'), 'portal.feed'],

@@ -6,12 +6,14 @@
 @section('portal')
 <div class="feedbar">
     <nav class="chips" aria-label="{{ __('Show') }}">
-        <a href="{{ route('portal.feed', request()->only('video')) }}" class="chip {{ !$show ? 'on' : '' }}">@icon('film') {{ __('All') }}</a>
-        <a href="{{ route('portal.feed', ['show' => 'today'] + request()->only('video')) }}" class="chip {{ $show === 'today' ? 'on' : '' }}">@icon('clock') {{ __('Today') }} <em>{{ $todayCount }}</em></a>
-        <a href="{{ route('portal.feed', ['show' => 'mine'] + request()->only('video')) }}" class="chip {{ $show === 'mine' ? 'on' : '' }}">@icon('user') {{ __('Mine') }}</a>
+        <a href="{{ route('portal.feed', request()->except(['show', 'page'])) }}" class="chip {{ !$show ? 'on' : '' }}">@icon('film') {{ __('All') }}</a>
+        <a href="{{ route('portal.feed', ['show' => 'today'] + request()->except(['show', 'page'])) }}" class="chip {{ $show === 'today' ? 'on' : '' }}">@icon('clock') {{ __('Today') }} <em>{{ $todayCount }}</em></a>
+        <a href="{{ route('portal.feed', ['show' => 'mine'] + request()->except(['show', 'page'])) }}" class="chip {{ $show === 'mine' ? 'on' : '' }}">@icon('user') {{ __('Mine') }}</a>
     </nav>
     <a class="btn btn-sm" href="{{ route('portal.library.calendar') }}">@icon('plus') {{ __('Add my reel') }}</a>
 </div>
+@include('portal.partials.filters', ['fields' => ['who', 'channel', 'district', 'from'], 'placeholder' => __('Search reels and posts'), 'keep' => ['show', 'video']])
+@if($items->total())<p class="muted small">{{ trans_choice(':count result|:count results', $items->total(), ['count' => $items->total()]) }}</p>@endif
 <p class="muted feedsum">@icon('people') {{ trans_choice(':count cadre posted today|:count cadres posted today', $todayCadres, ['count' => $todayCadres]) }}</p>
 
 @if($video)

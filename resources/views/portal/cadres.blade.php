@@ -7,17 +7,12 @@
 <div class="filterbar">
     <div class="row">
         <nav class="seg">
-            <a href="{{ route('portal.cadres', request()->only('q')) }}" class="{{ !request('social') ? 'on' : '' }}">{{ __('Everyone') }}</a>
-            <a href="{{ route('portal.cadres', ['social' => 1] + request()->only('q')) }}" class="{{ request('social') ? 'on' : '' }}">{{ __('With social media pages') }}</a>
+            <a href="{{ route('portal.cadres', request()->except(['social', 'page'])) }}" class="{{ !request('social') ? 'on' : '' }}">{{ __('Everyone') }}</a>
+            <a href="{{ route('portal.cadres', ['social' => 1] + request()->except(['social', 'page'])) }}" class="{{ request('social') ? 'on' : '' }}">{{ __('With social media pages') }}</a>
         </nav>
-        <form class="search" role="search">
-            @icon('search')
-            @if(request('social'))<input type="hidden" name="social" value="1">@endif
-            <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('Search by name') }}" aria-label="{{ __('Search by name') }}">
-            <button class="btn btn-sm">{{ __('Search') }}</button>
-        </form>
     </div>
 </div>
+@include('portal.partials.filters', ['fields' => ['district'], 'placeholder' => __('Search by name'), 'keep' => ['social']])
 @if($items->count())
     <p class="muted small">{{ trans_choice(':count cadre|:count cadres', $items->total(), ['count' => $items->total()]) }}</p>
     <div class="cgrid">@foreach($items as $c) @include('portal.partials.cadre-card', ['rank' => $items->firstItem() + $loop->index]) @endforeach</div>

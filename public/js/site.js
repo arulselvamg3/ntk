@@ -371,3 +371,11 @@
         sync();
     });
 })();
+
+/* filter bar: show / hide the extra filters */
+document.querySelectorAll('[data-lf-toggle]').forEach((b) => b.addEventListener('click', () => {
+    const more = b.closest('.lfilter').querySelector('.lf-more');
+    more.hidden = !more.hidden;
+    b.setAttribute('aria-expanded', String(!more.hidden));
+    if (!more.hidden) more.querySelector('input, select')?.focus();
+}));

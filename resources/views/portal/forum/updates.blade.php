@@ -4,6 +4,21 @@
 @section('sub', __('News from the NTK IT Wing. Read, then comment.'))
 
 @section('portal')
+@if($announcements->count())
+    <div class="notices" style="margin-bottom:28px">
+        @foreach($announcements as $a)
+            <article class="notice {{ $a->is_pinned ? 'pinned' : '' }}">
+                <div class="nhead"><b>@if($a->is_pinned)@icon('pinned') @endif{{ $a->tr('title') }}</b><small>{{ $a->created_at->format('d M Y') }}</small></div>
+                @if($a->tr('body'))<p>{!! nl2br(e($a->tr('body'))) !!}</p>@endif
+                <div class="row-btns">
+                    @if($a->resource && $a->resource->visibleTo($cadre))<a class="btn btn-sm" href="{{ route('portal.library.show', $a->resource) }}">@icon('folder') {{ __('Open the resource') }}</a>@endif
+                    @if($a->link_url)<a class="btn btn-sm btn-line" href="{{ $a->link_url }}" target="_blank" rel="noopener">@icon('external') {{ __('Open link') }}</a>@endif
+                </div>
+            </article>
+        @endforeach
+    </div>
+@endif
+@include('portal.partials.filters', ['fields' => ['from'], 'placeholder' => __('Search party news')])
 @if($items->count())
     <div class="timeline">
         @foreach($items->groupBy(fn ($u) => $u->is_pinned ? 'pinned' : $u->created_at->toDateString()) as $key => $group)

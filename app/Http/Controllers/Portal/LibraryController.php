@@ -31,6 +31,7 @@ class LibraryController extends Controller
             ->when($kind, fn ($q) => $q->where('kind', $kind))
             ->when($topic, fn ($q) => $q->where('category_id', $topic->id))
             ->when($request->q, fn ($q, $s) => $q->where(fn ($w) => $w->where('title', 'like', "%{$s}%")->orWhere('title_ta', 'like', "%{$s}%")))
+            ->tap(fn ($q) => \App\Support\ListFilter::dateRange($q, $request, 'clip_date'))
             ->orderByDesc('clip_date')->latest()->paginate(18)->withQueryString();
 
         return view('portal.library.index', [
@@ -143,23 +144,44 @@ class LibraryController extends Controller
     {
         $cadre = auth('cadre')->user();
         abort_unless($resource->visibleTo($cadre), 404);
+        // one link (old form) or several rows: links[i][url], links[i][caption]
+        if ($request->filled('link_url') && ! $request->has('links')) {
+            $request->merge(['links' => [['url' => $request->link_url, 'caption' => $request->caption]]]);
+        }
+        $request->merge(['links' => collect((array) $request->input('links'))
+            ->filter(fn ($l) => is_array($l) && filled($l['url'] ?? null))->values()->all()]);
         $d = $request->validate([
-            'link_url' => 'required|url:http,https|max:255',
-            'caption' => 'nullable|string|max:500',
-        ], ['link_url.required' => __('Please paste the link to the reel or post you published.')]);
+            'links' => 'required|array|min:1|max:10',
+            'links.*.url' => 'required|url:http,https|max:255|distinct',
+            'links.*.caption' => 'nullable|string|max:500',
+        ], [
+            'links.required' => __('Please paste the link to the reel or post you published.'),
+            'links.*.url.url' => __('This does not look like a link. Copy it from the app and paste it here.'),
+            'links.*.url.distinct' => __('The same link is there twice.'),
+        ]);
 
         $board = ForumBoard::where('is_official', false)->where('wants_link', true)->orderBy('sort_order')->first()
             ?? ForumBoard::where('is_official', false)->orderBy('sort_order')->firstOrFail();
-        $caption = trim((string) ($d['caption'] ?? ''));
-        ForumThread::create([
-            'board_id' => $board->id, 'cadre_id' => $cadre->id, 'resource_id' => $resource->id,
-            'title' => \Illuminate\Support\Str::limit($caption !== '' ? preg_replace('/\s+/', ' ', $caption) : $resource->tr('title'), 150, '…'),
-            'body' => $caption !== '' ? $caption : __('Made from: :title', ['title' => $resource->tr('title')]),
-            'link_url' => $d['link_url'], 'last_activity_at' => now(),
-        ]);
+        $already = ForumThread::where('resource_id', $resource->id)->where('cadre_id', $cadre->id)->pluck('link_url')->all();
+        $added = 0;
+        foreach ($d['links'] as $l) {
+            if (in_array($l['url'], $already, true)) {
+                continue; // added before: don't post it twice
+            }
+            $caption = trim((string) ($l['caption'] ?? ''));
+            ForumThread::create([
+                'board_id' => $board->id, 'cadre_id' => $cadre->id, 'resource_id' => $resource->id,
+                'title' => \Illuminate\Support\Str::limit($caption !== '' ? preg_replace('/\s+/', ' ', $caption) : $resource->tr('title'), 150, '…'),
+                'body' => $caption !== '' ? $caption : __('Made from: :title', ['title' => $resource->tr('title')]),
+                'link_url' => $l['url'], 'last_activity_at' => now(),
+            ]);
+            $added++;
+        }
         ResourceAction::record($resource, $cadre, 'post');
 
-        return redirect()->route('portal.library.show', $resource)->with('success', __('Added to the Feed. Thank you!'));
+        return redirect()->route('portal.library.show', $resource)->with('success', $added
+            ? trans_choice(':count link added to the Feed. Thank you!|:count links added to the Feed. Thank you!', $added, ['count' => $added])
+            : __('These links are already in the Feed.'));
     }
 
     /** Stream the private file (or send the cadre to the external link) and count the download. */

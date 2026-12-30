@@ -54,7 +54,7 @@ class ResourceTrackingTest extends TestCase
 
         $this->post('/portal/library/cm-water/post', ['link_url' => 'https://www.instagram.com/reel/xyz', 'caption' => 'My take on water rights'])
             ->assertRedirect('/portal/library/cm-water');
-        $this->post('/portal/library/cm-water/post', ['link_url' => ''])->assertSessionHasErrors('link_url');
+        $this->post('/portal/library/cm-water/post', ['link_url' => ''])->assertSessionHasErrors('links');
 
         $this->assertSame(1, ResourceAction::where('action', 'open')->count());
         $this->assertSame(['copy', 'whatsapp'], ResourceAction::where('action', 'share')->orderBy('platform')->pluck('platform')->all());
@@ -70,7 +70,11 @@ class ResourceTrackingTest extends TestCase
             ->assertSeeInOrder(['<b>1</b> / 2', 'cadres took part'], false);
         $this->get('/portal/feed')->assertOk()->assertSee('My take on water rights')->assertSee('CM speech on water');
         $this->get('/portal/feed?show=mine')->assertSee('My take on water rights');
-        $this->get('/portal')->assertOk()->assertSee("Today's videos")->assertSee('CM speech on water')->assertSee('Done');
+        $this->get('/portal')->assertOk()->assertSee('My dashboard')->assertSee('CM speech on water')->assertSee('Done');
+        $this->get('/portal?period=yesterday')->assertOk()->assertDontSee('CM speech on water');
+        $this->get('/portal?status=todo')->assertOk()->assertDontSee('CM speech on water');
+        $this->get('/portal?status=done')->assertOk()->assertSee('CM speech on water');
+        $this->get('/portal?date='.today()->toDateString())->assertOk()->assertSee('CM speech on water');
     }
 
     public function test_download_original_opens_the_drive_link_and_counts(): void
@@ -85,6 +89,35 @@ class ResourceTrackingTest extends TestCase
         $this->video(['slug' => 'no-drive', 'title' => 'No drive']);
         $this->get('/portal/library/no-drive')->assertDontSee('Download original');
         $this->get('/portal/library/no-drive/original')->assertNotFound();
+    }
+
+    public function test_several_links_at_once_and_feed_filters(): void
+    {
+        $v = $this->video();
+        $kayal = $this->cadre('Kayal', '9000000001');
+        $selvi = $this->cadre('Selvi', '9000000002');
+
+        $this->actingAs($kayal, 'cadre')->post('/portal/library/cm-water/post', ['links' => [
+            ['url' => 'https://www.instagram.com/reel/aaa', 'caption' => 'Insta cut'],
+            ['url' => 'https://youtube.com/shorts/bbb', 'caption' => 'Shorts cut'],
+            ['url' => '', 'caption' => ''],                       // empty row is ignored
+        ]])->assertRedirect()->assertSessionHas('success');
+        $this->assertSame(2, ForumThread::where('resource_id', $v->id)->count());
+        // the same link again is not posted twice; a repeated link in one go is refused
+        $this->post('/portal/library/cm-water/post', ['links' => [['url' => 'https://www.instagram.com/reel/aaa']]]);
+        $this->assertSame(2, ForumThread::where('resource_id', $v->id)->count());
+        $this->post('/portal/library/cm-water/post', ['links' => [['url' => 'https://x.test/1'], ['url' => 'https://x.test/1']]])
+            ->assertSessionHasErrors('links.1.url');
+
+        $this->actingAs($selvi, 'cadre')->post('/portal/library/cm-water/post', ['links' => [['url' => 'https://www.facebook.com/reel/ccc', 'caption' => 'FB cut']]]);
+
+        $this->get('/portal/feed?channel=youtube')->assertSee('Shorts cut')->assertDontSee('Insta cut')->assertDontSee('FB cut');
+        $this->get('/portal/feed?who=Selvi')->assertSee('FB cut')->assertDontSee('Shorts cut');
+        $this->get('/portal/feed?q=Insta')->assertSee('Insta cut')->assertDontSee('FB cut');
+        $this->get('/portal/feed?from='.today()->addDay()->toDateString())->assertDontSee('FB cut');
+        $this->get('/portal/feed?from='.today()->toDateString().'&to='.today()->toDateString())->assertSee('FB cut');
+        $this->get('/portal/forum?channel=facebook')->assertOk()->assertSee('FB cut')->assertDontSee('Insta cut');
+        $this->get('/portal/feed?channel=nonsense&from=garbage')->assertOk()->assertSee('FB cut');
     }
 
     public function test_cadres_cannot_act_on_items_above_their_level(): void

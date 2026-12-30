@@ -13,12 +13,7 @@
         <a href="{{ route('portal.forum', ['mine' => 1]) }}" class="chip {{ request('mine') ? 'on' : '' }}"><span class="ic">@icon('user')</span>{{ __('Mine') }}</a>
     </div>
     <div class="row">
-        <form class="search" role="search">
-            @icon('search')
-            @if(request('mine'))<input type="hidden" name="mine" value="1">@endif
-            <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('Search discussions') }}" aria-label="{{ __('Search discussions') }}">
-            <button class="btn btn-sm">{{ __('Search') }}</button>
-        </form>
+        @include('portal.partials.filters', ['fields' => ['who', 'channel', 'district', 'from'], 'placeholder' => __('Search discussions'), 'keep' => ['mine']])
         <a class="btn" href="{{ route('portal.forum.create', $board ? ['board' => $board->slug] : []) }}">@icon('upload') {{ __('Start a discussion') }}</a>
     </div>
 </div>

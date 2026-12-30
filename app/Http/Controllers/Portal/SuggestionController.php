@@ -10,10 +10,15 @@ use Illuminate\Validation\Rule;
 /** Suggestion box: cadres send ideas and feedback; the IT Wing replies from the admin. */
 class SuggestionController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $words = trim((string) $request->q);
+
         return view('portal.suggestions', [
-            'items' => auth('cadre')->user()->suggestions()->latest()->paginate(10),
+            'items' => auth('cadre')->user()->suggestions()
+                ->when($words !== '', fn ($q) => $q->where(fn ($w) => $w->where('subject', 'like', "%{$words}%")->orWhere('message', 'like', "%{$words}%")))
+                ->tap(fn ($q) => \App\Support\ListFilter::dateRange($q, $request))
+                ->latest()->paginate(10)->withQueryString(),
         ]);
     }
 

@@ -20,6 +20,7 @@
     </form>
     <div>
         <h2 class="h-sec" style="margin-top:0">@icon('clock') {{ __('What I sent') }}</h2>
+        @include('portal.partials.filters', ['fields' => ['from'], 'placeholder' => __('Search my suggestions')])
         @forelse($items as $s)
             <article class="sugg">
                 <div class="nhead"><b>{{ $s->subject }}</b><span class="state {{ $s->status }}">{{ __($s->status_label) }}</span></div>
