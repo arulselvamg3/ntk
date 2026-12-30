@@ -4,6 +4,7 @@
 @section('content')
 <div class="box">
     <p style="color:var(--muted);margin-top:0">The leader with the lowest order number is featured at the top of the Leadership page and on the home page hero.</p>
+    <form class="filters" style="margin-bottom:14px"><input type="search" name="q" value="{{ request('q') }}" placeholder="Search leaders…"><button class="btn btn-light">Search</button>@if(request('q'))<a class="btn btn-light" href="{{ url()->current() }}">Clear</a>@endif</form>
     <table>
         <tr><th></th><th>Name</th><th>Designation</th><th>Region</th><th>Order</th><th>Status</th><th></th></tr>
         @forelse($items as $l)
@@ -15,5 +16,6 @@
         @empty <tr><td colspan="7" class="empty">No leaders yet.</td></tr>
         @endforelse
     </table>
+    {{ $items->links() }}
 </div>
 @endsection

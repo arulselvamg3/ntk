@@ -7,9 +7,11 @@ use Illuminate\Http\Request;
 
 class PageController extends AdminController
 {
-    public function index()
+    public function index(Request $request)
     {
-        return view('admin.pages.index', ['items' => Page::orderBy('menu_order')->orderBy('title')->get()]);
+        return view('admin.pages.index', ['items' => Page::orderBy('menu_order')->orderBy('title')
+            ->when(trim((string) $request->q), fn ($w, $t) => $w->where('title', 'like', "%{$t}%"))
+            ->paginate(20)->withQueryString()]);
     }
 
     public function create()

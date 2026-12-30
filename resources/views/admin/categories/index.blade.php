@@ -3,6 +3,7 @@
 @section('actions')@allowed('categories.create')<a class="btn btn-red" href="{{ route('admin.categories.create') }}">+ Add category</a>@endallowed @endsection
 @section('content')
 <div class="box">
+    <form class="filters" style="margin-bottom:14px"><input type="search" name="q" value="{{ request('q') }}" placeholder="Search topics…"><button class="btn btn-light">Search</button>@if(request('q'))<a class="btn btn-light" href="{{ url()->current() }}">Clear</a>@endif</form>
     <table>
         <tr><th>Icon</th><th>Name</th><th>Tamil</th><th>Schemes</th><th>Order</th><th></th></tr>
         @forelse($items as $c)
@@ -13,5 +14,6 @@
         @empty <tr><td colspan="6" class="empty">No categories yet.</td></tr>
         @endforelse
     </table>
+    {{ $items->links() }}
 </div>
 @endsection

@@ -3,6 +3,7 @@
 @section('actions')@allowed('pages.create')<a class="btn btn-red" href="{{ route('admin.pages.create') }}">+ New page</a>@endallowed @endsection
 @section('content')
 <div class="box">
+    <form class="filters" style="margin-bottom:14px"><input type="search" name="q" value="{{ request('q') }}" placeholder="Search pages…"><button class="btn btn-light">Search</button>@if(request('q'))<a class="btn btn-light" href="{{ url()->current() }}">Clear</a>@endif</form>
     <table>
         <tr><th>Title</th><th>URL</th><th>In menu</th><th>Status</th><th>Updated</th><th></th></tr>
         @forelse($items as $p)
@@ -16,5 +17,6 @@
         @empty <tr><td colspan="6" class="empty">No pages yet.</td></tr>
         @endforelse
     </table>
+    {{ $items->links() }}
 </div>
 @endsection

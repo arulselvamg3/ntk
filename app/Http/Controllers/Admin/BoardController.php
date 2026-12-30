@@ -9,9 +9,11 @@ use Illuminate\Http\Request;
 /** Forum boards (sections) of the cadre discussion forum. */
 class BoardController extends AdminController
 {
-    public function index()
+    public function index(Request $request)
     {
-        return view('admin.boards.index', ['items' => ForumBoard::withCount('threads')->orderBy('sort_order')->get()]);
+        return view('admin.boards.index', ['items' => ForumBoard::withCount('threads')->orderBy('sort_order')
+            ->when(trim((string) $request->q), fn ($w, $t) => $w->where('name', 'like', "%{$t}%"))
+            ->paginate(20)->withQueryString()]);
     }
 
     public function create()

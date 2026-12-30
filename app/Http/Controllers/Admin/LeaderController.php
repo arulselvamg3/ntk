@@ -7,9 +7,11 @@ use Illuminate\Http\Request;
 
 class LeaderController extends AdminController
 {
-    public function index()
+    public function index(Request $request)
     {
-        return view('admin.leaders.index', ['items' => Leader::orderBy('sort_order')->get()]);
+        return view('admin.leaders.index', ['items' => Leader::orderBy('sort_order')
+            ->when(trim((string) $request->q), fn ($w, $t) => $w->where('name', 'like', "%{$t}%"))
+            ->paginate(20)->withQueryString()]);
     }
 
     public function create()

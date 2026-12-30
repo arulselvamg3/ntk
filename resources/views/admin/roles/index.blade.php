@@ -5,6 +5,7 @@
 <div class="box">
     <p style="margin-top:0;color:var(--muted)">A role is a set of permissions. Give each person the smallest role that lets them do their job.
         <b>Super admins</b> always have full access and are managed under Users.</p>
+    <form class="filters" style="margin-bottom:14px"><input type="search" name="q" value="{{ request('q') }}" placeholder="Search roles…"><button class="btn btn-light">Search</button>@if(request('q'))<a class="btn btn-light" href="{{ url()->current() }}">Clear</a>@endif</form>
     <table>
         <tr><th>Role</th><th>Can access</th><th>Permissions</th><th>Users</th><th></th></tr>
         @forelse($items as $r)
@@ -25,5 +26,6 @@
         @empty <tr><td colspan="5" class="empty">No roles yet.</td></tr>
         @endforelse
     </table>
+    {{ $items->links() }}
 </div>
 @endsection

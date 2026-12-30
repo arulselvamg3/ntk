@@ -9,9 +9,11 @@ use Illuminate\Validation\Rule;
 
 class RoleController extends AdminController
 {
-    public function index()
+    public function index(Request $request)
     {
-        return view('admin.roles.index', ['items' => Role::withCount('users')->orderBy('name')->get()]);
+        return view('admin.roles.index', ['items' => Role::withCount('users')->orderBy('name')
+            ->when(trim((string) $request->q), fn ($w, $t) => $w->where('name', 'like', "%{$t}%"))
+            ->paginate(20)->withQueryString()]);
     }
 
     public function create()

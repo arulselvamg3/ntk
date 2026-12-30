@@ -7,9 +7,11 @@ use Illuminate\Http\Request;
 
 class CategoryController extends AdminController
 {
-    public function index()
+    public function index(Request $request)
     {
-        return view('admin.categories.index', ['items' => Category::withCount('schemes')->orderBy('sort_order')->get()]);
+        return view('admin.categories.index', ['items' => Category::withCount('schemes')->orderBy('sort_order')
+            ->when(trim((string) $request->q), fn ($w, $t) => $w->where('name', 'like', "%{$t}%"))
+            ->paginate(20)->withQueryString()]);
     }
 
     public function create()

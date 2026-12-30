@@ -3,6 +3,7 @@
 @section('actions')@allowed('boards.create')<a class="btn btn-red" href="{{ route('admin.boards.create') }}">+ Board</a>@endallowed @endsection
 @section('content')
 <div class="box">
+    <form class="filters" style="margin-bottom:14px"><input type="search" name="q" value="{{ request('q') }}" placeholder="Search boards…"><button class="btn btn-light">Search</button>@if(request('q'))<a class="btn btn-light" href="{{ url()->current() }}">Clear</a>@endif</form>
     <table>
         <tr><th>Order</th><th>Board</th><th>Asks for a link</th><th>Who can post</th><th>Discussions</th><th></th></tr>
         @forelse($items as $b)
@@ -20,5 +21,6 @@
         @empty <tr><td colspan="6" class="empty">No boards yet.</td></tr>
         @endforelse
     </table>
+    {{ $items->links() }}
 </div>
 @endsection
