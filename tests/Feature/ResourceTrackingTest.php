@@ -73,11 +73,26 @@ class ResourceTrackingTest extends TestCase
         $this->get('/portal')->assertOk()->assertSee("Today's videos")->assertSee('CM speech on water')->assertSee('Done');
     }
 
+    public function test_download_original_opens_the_drive_link_and_counts(): void
+    {
+        $v = $this->video(['download_url' => 'https://drive.google.com/file/d/abc/view']);
+        $this->actingAs($this->cadre('Kayal', '9000000001'), 'cadre');
+        $this->get('/portal/library/cm-water')->assertSee('Download original')->assertSee('Open the video');
+        $this->get('/portal/library/cm-water/original')->assertRedirect('https://drive.google.com/file/d/abc/view');
+        $this->assertSame(1, $v->fresh()->download_count);
+        $this->assertTrue(ResourceAction::where('action', 'open')->exists());
+
+        $this->video(['slug' => 'no-drive', 'title' => 'No drive']);
+        $this->get('/portal/library/no-drive')->assertDontSee('Download original');
+        $this->get('/portal/library/no-drive/original')->assertNotFound();
+    }
+
     public function test_cadres_cannot_act_on_items_above_their_level(): void
     {
         $this->video(['slug' => 'raw', 'min_level' => 'creator']);
         $this->actingAs($this->cadre('Kayal', '9000000001'), 'cadre');
         $this->get('/portal/library/raw/go')->assertNotFound();
+        $this->get('/portal/library/raw/original')->assertNotFound();
         $this->get('/portal/library/raw/share/whatsapp')->assertNotFound();
         $this->post('/portal/library/raw/post', ['link_url' => 'https://x.test/r'])->assertNotFound();
         $this->assertSame(0, ResourceAction::count());

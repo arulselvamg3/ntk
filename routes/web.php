@@ -48,6 +48,7 @@ Route::prefix('portal')->name('portal.')->group(function () {
         Route::get('library/{resource}', [Portal\LibraryController::class, 'show'])->name('library.show');
         Route::get('library/{resource}/download', [Portal\LibraryController::class, 'download'])->name('library.download');
         Route::get('library/{resource}/go', [Portal\LibraryController::class, 'go'])->name('library.go');
+        Route::get('library/{resource}/original', [Portal\LibraryController::class, 'original'])->name('library.original');
         Route::get('library/{resource}/share/{platform}', [Portal\LibraryController::class, 'share'])->whereIn('platform', ['whatsapp', 'facebook', 'x', 'telegram'])->name('library.share');
         Route::post('library/{resource}/shared', [Portal\LibraryController::class, 'shared'])->middleware('throttle:30,1')->name('library.shared');
         Route::post('library/{resource}/post', [Portal\LibraryController::class, 'post'])->middleware('throttle:10,1')->name('library.post');

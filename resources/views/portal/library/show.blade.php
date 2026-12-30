@@ -28,13 +28,16 @@
                 <span class="n"><span>1</span>@icon('check')</span>
                 <div class="sbody">
                     <b>{{ $item->kind === 'video' ? __('Watch it') : __('Open it') }}</b>
-                    <small>{{ $item->external_url ? __('Open the link and watch it fully. Like and comment there too.') : __('Download it to your phone.') }}</small>
+                    <small>{{ $item->external_url ? __('Open the link and watch it fully. Like and comment there too.') : __('Download it to your phone.') }}@if($item->external_url && ($item->download_url || $item->file_path)) {{ __('Download the original to make your reel.') }}@endif</small>
                     <div class="row-btns">
                         @if($item->external_url)
                             <a class="btn btn-sm" href="{{ route('portal.library.go', $item) }}" target="_blank" rel="noopener" data-mark="open">@icon('external') {{ __('Open the video') }}</a>
                         @endif
+                        @if($item->download_url)
+                            <a class="btn btn-sm btn-green" href="{{ route('portal.library.original', $item) }}" target="_blank" rel="noopener" data-mark="open">@icon('download') {{ __('Download original') }}</a>
+                        @endif
                         @if($item->file_path)
-                            <a class="btn btn-sm {{ $item->external_url ? 'btn-line' : '' }}" href="{{ route('portal.library.download', $item) }}" data-mark="open">@icon('download') {{ __('Download') }} @if($item->size_label)<small>({{ $item->size_label }})</small>@endif</a>
+                            <a class="btn btn-sm {{ $item->external_url || $item->download_url ? 'btn-line' : '' }}" href="{{ route('portal.library.download', $item) }}" data-mark="open">@icon('download') {{ __('Download') }} @if($item->size_label)<small>({{ $item->size_label }})</small>@endif</a>
                         @endif
                     </div>
                 </div>

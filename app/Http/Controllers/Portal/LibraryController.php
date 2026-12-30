@@ -103,6 +103,18 @@ class LibraryController extends Controller
         return redirect()->away($resource->external_url);
     }
 
+    /** Step 1: download the original file from its Drive link (counted as a download and as opened). */
+    public function original(Resource $resource)
+    {
+        $cadre = auth('cadre')->user();
+        abort_unless($resource->visibleTo($cadre) && $resource->download_url, 404);
+        ResourceDownload::create(['resource_id' => $resource->id, 'cadre_id' => $cadre->id]);
+        $resource->increment('download_count');
+        ResourceAction::record($resource, $cadre, 'open');
+
+        return redirect()->away($resource->download_url);
+    }
+
     /** Step 2: share on an app (counted), then open that app's share screen. */
     public function share(Resource $resource, string $platform)
     {

@@ -17,8 +17,12 @@
                     <input type="file" name="file">
                     @if($item->file_path)<label class="check" style="font-weight:400;margin-top:6px"><input type="checkbox" name="remove_file" value="1"> Remove current file</label>@endif
                     @error('file')<div class="error">{{ $message }}</div>@enderror</div>
-                <div class="field"><label>…or a link (Google Drive, YouTube, Telegram…)</label><input type="url" name="external_url" value="{{ old('external_url', $item->external_url) }}" placeholder="https://">
-                    <div class="hint">Use a link for big videos. Make sure the link is shared with "anyone with the link".</div></div>
+                <div class="field"><label>Watch link (YouTube, Instagram, Facebook…)</label><input type="url" name="external_url" value="{{ old('external_url', $item->external_url) }}" placeholder="https://">
+                    <div class="hint">Cadres open this to watch and share it, so the views count on the party's own page.</div>
+                    @error('external_url')<div class="error">{{ $message }}</div>@enderror</div>
+                <div class="field"><label>Original file link (Google Drive)</label><input type="url" name="download_url" value="{{ old('download_url', $item->download_url) }}" placeholder="https://drive.google.com/…">
+                    <div class="hint">The original video file cadres download to make their reels. Best for big files. In Drive set sharing to "Anyone with the link".</div>
+                    @error('download_url')<div class="error">{{ $message }}</div>@enderror</div>
             </div>
             <div class="row2">
                 <div class="field"><label>Description (Tamil)</label><textarea name="description_ta" rows="5">{{ old('description_ta', $item->description_ta) }}</textarea></div>

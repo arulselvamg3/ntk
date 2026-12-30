@@ -123,6 +123,7 @@ class ResourceController extends AdminController
             'description' => 'nullable', 'description_ta' => 'nullable',
             'usage_notes' => 'nullable', 'usage_notes_ta' => 'nullable', 'sources' => 'nullable|max:5000',
             'external_url' => 'nullable|url:http,https|max:255',
+            'download_url' => 'nullable|url:http,https|max:255',
             'file' => "nullable|file|max:{$maxKb}|mimes:mp4,mov,webm,mkv,jpg,jpeg,png,webp,gif,svg,pdf,doc,docx,ppt,pptx,xls,xlsx,txt,srt,zip,mp3,m4a,wav,ogg,psd,ai",
             'thumbnail' => 'nullable|image|max:4096',
             'min_level' => ['required', Rule::in(array_keys(Portal::LEVELS))],
