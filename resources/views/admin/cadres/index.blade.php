@@ -22,7 +22,7 @@
         <input type="search" name="q" value="{{ request('q') }}" placeholder="Name, phone or email"><button class="btn btn-light">Search</button>
     </form>
     <table>
-        <tr><th>Cadre</th><th>Phone</th><th>District</th><th>Portal role</th><th>Status</th><th>Registered</th><th></th></tr>
+        <tr><th>Cadre</th><th>Phone</th><th>District</th><th>Portal role</th><th>Status</th><th></th></tr>
         @forelse($items as $c)
             <tr>
                 <td><b>{{ $c->name }}</b>@if($c->about)<br><small class="muted">{{ \Illuminate\Support\Str::limit($c->about, 70) }}</small>@endif
@@ -30,8 +30,7 @@
                 <td><a href="tel:{{ $c->phone }}">{{ $c->phone }}</a>@if($c->email)<br><small>{{ $c->email }}</small>@endif</td>
                 <td>{{ $c->district }}@if($c->constituency)<br><small>{{ $c->constituency }}</small>@endif</td>
                 <td><span class="role-tag {{ $c->level === 'member' ? 'none' : '' }}">{{ $c->level_label }}</span></td>
-                <td><span class="state {{ $c->status }}">{{ $c->status_label }}</span></td>
-                <td><small>{{ $c->created_at->format('d M Y') }}</small></td>
+                <td><span class="state {{ $c->status }}">{{ $c->status_label }}</span><br><small class="muted">Registered {{ $c->created_at->format('d M Y') }}</small></td>
                 <td class="actions">
                     @allowed('cadres.edit')
                         @if($c->status !== 'verified')
@@ -45,7 +44,7 @@
                     @allowed('cadres.delete')@include('admin.partials.delete', ['action' => route('admin.cadres.destroy', $c), 'confirm' => 'Remove this cadre and their portal access?'])@endallowed
                 </td>
             </tr>
-        @empty <tr><td colspan="7" class="empty">No cadres here. Cadres register at {{ route('portal.register') }}</td></tr>
+        @empty <tr><td colspan="6" class="empty">No cadres here. Cadres register at {{ route('portal.register') }}</td></tr>
         @endforelse
     </table>
     {{ $items->links() }}

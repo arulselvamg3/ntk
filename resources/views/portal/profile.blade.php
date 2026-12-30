@@ -14,7 +14,7 @@
                 <select id="district" name="district" required>@foreach(\App\Support\Portal::districts() as $d)<option value="{{ $d }}" @selected(old('district', $me->district) === $d)>{{ __($d) }}</option>@endforeach</select></div>
             <div class="field"><label for="constituency">{{ __('Assembly constituency') }}</label><input id="constituency" name="constituency" value="{{ old('constituency', $me->constituency) }}" maxlength="120"></div>
         </div>
-        <div class="field"><label for="email">{{ __('Email') }}</label><input id="email" name="email" type="email" value="{{ old('email', $me->email) }}">@error('email')<div class="error">{{ $message }}</div>@enderror</div>
+        <div class="field"><label for="email">{{ __('Email') }} *</label><input id="email" name="email" type="email" value="{{ old('email', $me->email) }}" required>@error('email')<div class="error">{{ $message }}</div>@enderror</div>
         <div class="field"><label for="about">{{ __('What can you do?') }}</label><textarea id="about" name="about" rows="3" maxlength="500">{{ old('about', $me->about) }}</textarea></div>
         <div class="form-row">
             @foreach(['youtube' => 'YouTube', 'instagram' => 'Instagram', 'facebook' => 'Facebook', 'x' => 'X (Twitter)'] as $k => $label)

@@ -45,10 +45,19 @@ class ItWingPortalTest extends TestCase
             'password' => 'password1', 'status' => 'verified', 'level' => 'member']);
     }
 
+    public function test_registration_needs_an_email(): void
+    {
+        $this->from('/portal/register')->post('/portal/register', [
+            'name' => 'Ilango', 'phone' => '9876543210', 'district' => 'Salem', 'password' => 'password1',
+            'password_confirmation' => 'password1', 'pledge' => '1',
+        ])->assertRedirect('/portal/register')->assertSessionHasErrors('email');
+        $this->assertNull(Cadre::firstWhere('phone', '9876543210'));
+    }
+
     public function test_registration_waits_for_verification_then_opens_the_portal(): void
     {
         $this->post('/portal/register', [
-            'name' => 'Ilango', 'phone' => '+91 98765-43210', 'district' => 'Salem', 'password' => 'password1',
+            'name' => 'Ilango', 'phone' => '+91 98765-43210', 'email' => 'ilango@test.local', 'district' => 'Salem', 'password' => 'password1',
             'password_confirmation' => 'password1', 'pledge' => '1', 'socials' => ['youtube' => 'https://youtube.com/@ilango', 'x' => ''],
         ])->assertRedirect(route('portal.dashboard'));
 
@@ -354,7 +363,7 @@ class ItWingPortalTest extends TestCase
     public function test_profile_update_and_password_change(): void
     {
         $c = $this->cadre(['phone' => '9111111111']);
-        $this->actingAs($c, 'cadre')->put('/portal/profile', ['name' => 'New Name', 'district' => 'Erode', 'phone' => '9000000000'])->assertRedirect();
+        $this->actingAs($c, 'cadre')->put('/portal/profile', ['name' => 'New Name', 'email' => 'new@test.local', 'district' => 'Erode', 'phone' => '9000000000'])->assertRedirect();
         $this->assertSame('New Name', $c->fresh()->name);
         $this->assertSame('9111111111', $c->fresh()->phone, 'phone cannot be changed by the cadre');
 

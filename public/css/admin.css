@@ -272,3 +272,18 @@ table.bars .bar { display: block; height: 10px; border-radius: 99px; background:
 form.saving button[disabled] { opacity: .85; cursor: progress; }
 form.preparing button[type=submit], form.preparing button:not([type]) { opacity: .6; pointer-events: none; }
 form.preparing input[type=file] + *, form.preparing input[type=file] { cursor: progress; }
+
+/* tables never push past their card: action buttons wrap onto a second line when space is short */
+.box { min-width: 0; }
+.box:has(> table) { overflow-x: auto; }
+td.actions { white-space: normal; min-width: 132px; }
+td.actions > * { margin: 3px 0 3px 4px; }
+td small, td .muted { overflow-wrap: anywhere; }
+/* medium screens (sidebar open, narrow content): tighter cells so lists fit their card */
+@media (min-width: 701px) and (max-width: 1240px) {
+    th, td { padding: 9px 7px; }
+    th { font-size: .7rem; letter-spacing: .03em; }
+    td .thumb { width: 54px; height: 36px; }
+    td.actions { min-width: 112px; }
+    td.actions > * { margin-left: 3px; }
+}

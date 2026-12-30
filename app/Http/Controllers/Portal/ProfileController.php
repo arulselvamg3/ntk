@@ -21,7 +21,7 @@ class ProfileController extends Controller
         $me = auth('cadre')->user();
         $d = $request->validate([
             'name' => 'required|string|max:120',
-            'email' => ['nullable', 'email', 'max:190', Rule::unique('cadres', 'email')->ignore($me->id)],
+            'email' => ['required', 'email', 'max:190', Rule::unique('cadres', 'email')->ignore($me->id)],
             'district' => ['required', Rule::in(Portal::districts())],
             'constituency' => 'nullable|string|max:120',
             'about' => 'nullable|string|max:500',

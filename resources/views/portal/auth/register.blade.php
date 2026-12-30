@@ -6,7 +6,7 @@
 <section class="phead slim" style="--c:#0f8b8d">
     <div class="container rise">
         <h1>{{ __('Register as a cadre') }}</h1>
-        <p class="sub">{{ __('Fill this once. After the IT Wing verifies you, the portal opens with your mobile number and password.') }}</p>
+        <p class="sub">{{ __('Fill this once. After the IT Wing verifies you, sign in with your mobile number or email and your password.') }}</p>
     </div>
 </section>
 <section class="section psec">
@@ -35,8 +35,8 @@
                     <input id="constituency" name="constituency" value="{{ old('constituency') }}" maxlength="120"></div>
             </div>
             <div class="form-row">
-                <div class="field"><label for="email">{{ __('Email') }} <span class="muted">({{ __('optional') }})</span></label>
-                    <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email">
+                <div class="field"><label for="email">{{ __('Email') }} *</label>
+                    <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" required>
                     @error('email')<div class="error">{{ $message }}</div>@enderror</div>
                 <div class="field"><label for="member_id">{{ __('Party membership number') }} <span class="muted">({{ __('optional') }})</span></label>
                     <input id="member_id" name="member_id" value="{{ old('member_id') }}" maxlength="60"></div>
