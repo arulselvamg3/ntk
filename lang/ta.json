@@ -640,5 +640,8 @@
     "Getting the file…": "கோப்பை எடுக்கிறது…",
     "This video cannot be downloaded right now. Tap \"Open the video\" and save it from the app, or try again later.": "இந்தக் காணொளியை இப்போது பதிவிறக்க முடியவில்லை. \"காணொளியைத் திற\" என்பதைத் தொட்டு செயலியிலேயே சேமியுங்கள், அல்லது சிறிது நேரம் கழித்து முயலுங்கள்.",
     ":site does not allow downloads from other websites. The IT Wing will add the original file here soon. Until then, tap \"Open the video\" and use the app's own Save or Download.": ":site பிற தளங்களிலிருந்து பதிவிறக்க அனுமதிப்பதில்லை. தகவல் தொழில்நுட்பப் பாசறை விரைவில் மூலக் கோப்பை இங்கே சேர்க்கும். அதுவரை \"காணொளியைத் திற\" என்பதைத் தொட்டு, செயலியின் சேமி / பதிவிறக்கு வசதியைப் பயன்படுத்துங்கள்.",
-    "Source video": "மூலக் காணொளி"
+    "Source video": "மூலக் காணொளி",
+    "Other posts": "பிற பதிவுகள்",
+    "Not made from a party video": "கட்சிக் காணொளியிலிருந்து அல்ல",
+    ":count reel|:count reels": ":count ரீல்|:count ரீல்கள்"
 }
