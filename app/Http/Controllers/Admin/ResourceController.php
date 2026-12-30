@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\Cadre;
 use App\Models\Category;
+use App\Models\ForumThread;
 use App\Models\Resource;
+use App\Models\ResourceAction;
 use App\Support\Portal;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -14,12 +17,51 @@ class ResourceController extends AdminController
 {
     public function index(Request $request)
     {
-        $items = Resource::with('category')
+        $items = Resource::with('category')->withStats()
             ->when(array_key_exists((string) $request->kind, Portal::KINDS), fn ($q) => $q->where('kind', $request->kind))
             ->when($request->q, fn ($q, $s) => $q->where('title', 'like', "%{$s}%"))
             ->latest()->paginate(20)->withQueryString();
 
-        return view('admin.resources.index', compact('items'));
+        $cadreTotal = Cadre::where('status', 'verified')->count();
+
+        return view('admin.resources.index', compact('items', 'cadreTotal'));
+    }
+
+    /** Who did what with this item: every verified cadre with opened / shared / posted. */
+    public function track(Request $request, Resource $resource)
+    {
+        $acts = ResourceAction::where('resource_id', $resource->id)->get()->groupBy('cadre_id');
+        $posts = ForumThread::where('resource_id', $resource->id)->whereNotNull('cadre_id')->where('is_hidden', false)->latest()->get()->groupBy('cadre_id');
+        $district = $request->district;
+
+        $rows = Cadre::where('status', 'verified')->when($district, fn ($q) => $q->where('district', $district))
+            ->orderBy('name')->get(['id', 'name', 'district', 'phone'])
+            ->map(function ($c) use ($acts, $posts) {
+                $mine = $acts->get($c->id, collect());
+
+                return (object) [
+                    'cadre' => $c,
+                    'opened' => $mine->firstWhere('action', 'open')?->created_at,
+                    'shared' => $mine->where('action', 'share')->pluck('platform')->all(),
+                    'posts' => $posts->get($c->id, collect()),
+                ];
+            });
+
+        $summary = [
+            'total' => $rows->count(),
+            'opened' => $rows->filter(fn ($r) => $r->opened)->count(),
+            'shared' => $rows->filter(fn ($r) => $r->shared)->count(),
+            'posted' => $rows->filter(fn ($r) => $r->posts->count())->count(),
+        ];
+        $show = in_array($request->show, ['done', 'todo'], true) ? $request->show : null;
+        if ($show) {
+            $rows = $rows->filter(fn ($r) => $show === 'done' ? $r->posts->count() > 0 : $r->posts->isEmpty())->values();
+        }
+
+        return view('admin.resources.track', [
+            'item' => $resource, 'rows' => $rows, 'summary' => $summary, 'show' => $show, 'district' => $district,
+            'districts' => Cadre::where('status', 'verified')->whereNotNull('district')->distinct()->orderBy('district')->pluck('district'),
+        ]);
     }
 
     public function create(Request $request)

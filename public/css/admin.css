@@ -287,3 +287,21 @@ td small, td .muted { overflow-wrap: anywhere; }
     td.actions { min-width: 112px; }
     td.actions > * { margin-left: 3px; }
 }
+
+/* resource tracking: who opened, shared, posted */
+.track-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+.track-sum > div { position: relative; overflow: hidden; padding: 14px 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.track-sum b { display: block; font-size: 1.6rem; line-height: 1.1; }
+.track-sum span { color: var(--muted); font-size: .88rem; font-weight: 600; }
+.track-sum i { position: absolute; left: 0; bottom: 0; height: 5px; width: var(--w, 0); background: var(--gold, #ffb400); }
+.track-sum .main i { background: #18a04f; }
+@media (max-width: 700px) { .track-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* tab rows: one line, scroll sideways, arrows at the ends */
+.hs { position: relative; min-width: 0; margin-bottom: 14px; }
+.hs > .tabs { flex-wrap: nowrap; overflow-x: auto; scroll-behavior: smooth; scrollbar-width: none; margin-bottom: 0; padding: 2px; }
+.hs > .tabs::-webkit-scrollbar { display: none; }
+.hs > .tabs a { flex-shrink: 0; white-space: nowrap; }
+.hs-btn { position: absolute; top: 50%; z-index: 2; display: grid; place-items: center; width: 32px; height: 32px; margin-top: -16px; border: 0; border-radius: 50%; background: #fff; color: inherit; box-shadow: 0 3px 10px rgba(0,0,0,.18), 0 0 0 1px var(--line); cursor: pointer; }
+.hs-btn.prev { left: -6px; } .hs-btn.next { right: -6px; }
+.hs-btn[hidden] { display: none; }

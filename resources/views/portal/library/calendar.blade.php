@@ -1,23 +1,24 @@
 @extends('layouts.portal')
-@section('title', __('Video calendar'))
-@section('heading', __('Video calendar'))
-@section('sub', __('Find clips by the day they happened. Tap a day to see its videos.'))
+@section('title', __('Videos & files'))
+@section('heading', __('Videos & files'))
+@section('sub', __('Every day the IT Wing adds videos. Open, share, make your reel, add the link.'))
 
 @section('portal')
 @php
     $prev = $month->copy()->subMonth(); $next = $month->copy()->addMonth();
-    $q = fn ($m, $d = null) => array_filter(['month' => $m->format('Y-m'), 'day' => $d, 'kind' => $kind ? null : 'all']);
+    $q = fn ($m, $d = null) => array_filter(['month' => $m->format('Y-m'), 'day' => $d, 'kind' => $kind]);
     $start = $month->copy()->startOfWeek(\Carbon\Carbon::MONDAY);
     $end = $month->copy()->endOfMonth()->endOfWeek(\Carbon\Carbon::SUNDAY);
 @endphp
 <div class="libbar">
     @include('portal.library.views')
     <nav class="seg" aria-label="{{ __('Type') }}">
-        <a href="{{ route('portal.library.calendar', ['month' => $month->format('Y-m')]) }}" class="{{ $kind ? 'on' : '' }}">@icon('play') {{ __('Videos') }}</a>
-        <a href="{{ route('portal.library.calendar', ['month' => $month->format('Y-m'), 'kind' => 'all']) }}" class="{{ !$kind ? 'on' : '' }}">@icon('folder') {{ __('All types') }}</a>
+        <a href="{{ route('portal.library.calendar', ['month' => $month->format('Y-m')]) }}" class="{{ !$kind ? 'on' : '' }}">@icon('folder') {{ __('All types') }}</a>
+        <a href="{{ route('portal.library.calendar', ['month' => $month->format('Y-m'), 'kind' => 'video']) }}" class="{{ $kind ? 'on' : '' }}">@icon('play') {{ __('Videos') }}</a>
     </nav>
 </div>
 
+<div class="calgrid">
 <div class="calwrap">
     <div class="calhead">
         <a class="calnav" href="{{ route('portal.library.calendar', $q($prev)) }}" aria-label="{{ __('Previous month') }}">@icon('back')</a>
@@ -33,7 +34,7 @@
             @if(!$d->isSameMonth($month))
                 <div class="cell out" aria-hidden="true"><span class="dn">{{ $d->day }}</span></div>
             @elseif($clips->isEmpty())
-                <div class="cell {{ $d->isToday() ? 'today' : '' }}"><span class="dn">{{ $d->day }}</span></div>
+                <a class="cell {{ $d->isToday() ? 'today' : '' }} {{ $day && $d->isSameDay($day) ? 'on' : '' }}" href="{{ route('portal.library.calendar', $q($month, $d->toDateString())) }}#day"><span class="dn">{{ $d->day }}</span></a>
             @else
                 <a class="cell has {{ $d->isToday() ? 'today' : '' }} {{ $day && $d->isSameDay($day) ? 'on' : '' }}" href="{{ route('portal.library.calendar', $q($month, $d->toDateString())) }}#day"
                    aria-label="{{ $d->translatedFormat('j F') }}: {{ trans_choice(':count clip|:count clips', $clips->count(), ['count' => $clips->count()]) }}">
@@ -48,16 +49,17 @@
 
 <section id="day" class="dayclips">
     @if($day)
-        <h2 class="h-sec">@icon('calendar') {{ $day->translatedFormat('j F Y, l') }} <small class="muted">({{ $dayClips->count() }})</small></h2>
+        <h2 class="h-sec">@icon('calendar') {{ $day->isToday() ? __('Today') . ', ' . $day->translatedFormat('j F') : $day->translatedFormat('j F Y, l') }} <small class="muted">({{ $dayClips->count() }})</small></h2>
         @if($dayClips->count())
             <div class="rgrid">@foreach($dayClips as $r) @include('portal.partials.rcard') @endforeach</div>
         @else
-            <div class="empty">@icon('calendar'){{ __('No clips on this day.') }}</div>
+            <div class="empty">@icon('calendar'){{ $day->isToday() ? __('No new video today yet. Check earlier days or the Feed.') : __('No clips on this day.') }}</div>
         @endif
     @else
         <div class="empty">@icon('calendar'){{ __('No clips in this month yet.') }}</div>
     @endif
 </section>
+</div>
 
 @if($months->count())
     <div class="monthjump">

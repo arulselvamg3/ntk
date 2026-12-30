@@ -35,7 +35,7 @@
                         <span><b>{{ $cadreMe->name }}</b>@include('portal.partials.level', ['c' => $cadreMe])<small>{{ __('IT Wing portal') }}@if($cadreMe->district) · {{ __($cadreMe->district) }}@endif</small></span>
                     </div>
                     <div class="me-links">
-                        @foreach([['portal.dashboard', 'grid', 'Today', 'portal.dashboard'], ['portal.updates', 'mic', 'Party news', 'portal.updates'], ['portal.forum', 'chat', 'Discuss', 'portal.forum*'], ['portal.library', 'folder', 'Videos & files', 'portal.library*'], ['portal.cadres', 'people', 'Cadres', 'portal.cadres'], ['portal.suggestions', 'bulb', 'Suggestions', 'portal.suggestions*'], ['portal.profile', 'user', 'Profile', 'portal.profile*']] as [$r, $ic, $l, $m])
+                        @foreach([['portal.dashboard', 'grid', 'Today', 'portal.dashboard'], ['portal.updates', 'mic', 'Party news', 'portal.updates'], ['portal.library.calendar', 'calendar', 'Videos & files', 'portal.library*'], ['portal.feed', 'film', 'Feed', 'portal.feed'], ['portal.forum', 'chat', 'Discuss', 'portal.forum*'], ['portal.cadres', 'people', 'Cadres', 'portal.cadres'], ['portal.suggestions', 'bulb', 'Suggestions', 'portal.suggestions*'], ['portal.profile', 'user', 'Profile', 'portal.profile*']] as [$r, $ic, $l, $m])
                             <a href="{{ route($r) }}" class="{{ request()->routeIs($m) ? 'on' : '' }}">@icon($ic) {{ __($l) }}</a>
                         @endforeach
                         <a href="{{ route('portal.forum.create') }}" class="primary">@icon('plus') {{ __('New post') }}</a>
@@ -72,8 +72,9 @@
                         </div>
                         <a href="{{ route('portal.dashboard') }}">@icon('grid') {{ __('Today') }}</a>
                         <a href="{{ route('portal.updates') }}">@icon('mic') {{ __('Party news') }}</a>
+                        <a href="{{ route('portal.library.calendar') }}">@icon('calendar') {{ __('Videos & files') }}</a>
+                        <a href="{{ route('portal.feed') }}">@icon('film') {{ __('Feed') }}</a>
                         <a href="{{ route('portal.forum') }}">@icon('chat') {{ __('Discuss') }}</a>
-                        <a href="{{ route('portal.library') }}">@icon('folder') {{ __('Videos & files') }}</a>
                         <hr>
                         <a href="{{ route('portal.cadres') }}">@icon('people') {{ __('Cadres') }}</a>
                         <a href="{{ route('portal.suggestions') }}">@icon('bulb') {{ __('Suggestions') }}</a>

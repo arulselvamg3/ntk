@@ -5,17 +5,22 @@
 
 @section('portal')
 <div class="pstats">
-    <a href="{{ route('portal.library') }}"><span class="ic" style="--c:#0f8b8d">@icon('download')</span><b>{{ $mine['downloads'] }}</b><small>{{ __('Resources I downloaded') }}</small></a>
-    <a href="{{ route('portal.forum', ['mine' => 1]) }}"><span class="ic" style="--c:#e3241b">@icon('film')</span><b>{{ $mine['threads'] }}</b><small>{{ __('Things I shared') }}</small></a>
+    <a href="{{ route('portal.library.calendar') }}"><span class="ic" style="--c:#0f8b8d">@icon('calendar')</span><b>{{ $mine['downloads'] }}</b><small>{{ __('Videos I worked on') }}</small></a>
+    <a href="{{ route('portal.feed', ['show' => 'mine']) }}"><span class="ic" style="--c:#e3241b">@icon('film')</span><b>{{ $mine['reels'] }}</b><small>{{ __('Reels I posted') }}</small></a>
     <a href="{{ route('portal.forum') }}"><span class="ic" style="--c:#3f51b5">@icon('chat')</span><b>{{ $mine['replies'] }}</b><small>{{ __('My replies') }}</small></a>
     <a href="{{ route('portal.suggestions') }}"><span class="ic" style="--c:#e08e00">@icon('bulb')</span><b>{{ $mine['suggestions'] }}</b><small>{{ __('My suggestions') }}</small></a>
 </div>
 
-<div class="steps-row">
-    <div><span class="n">1</span><b>{{ __('Pick') }}</b><small>{{ __('a verified video, image or fact from the library') }}</small></div>
-    <div><span class="n">2</span><b>{{ __('Create') }}</b><small>{{ __('your reel, short or post in your own style') }}</small></div>
-    <div><span class="n">3</span><b>{{ __('Share') }}</b><small>{{ __('the published link in the forum and support others') }}</small></div>
-</div>
+<section class="todaytask">
+    <div class="head-row"><h2 class="h-sec">@icon('calendar') {{ __("Today's videos") }} <small class="muted">{{ now()->translatedFormat('j M') }}</small></h2>
+        <a class="more" href="{{ route('portal.library.calendar') }}">{{ __('Earlier days') }} @icon('arrow')</a></div>
+    @if($today->count())
+        <p class="muted tt-how">{{ __('For each video: 1. Watch  2. Share  3. Make your reel and add the link.') }}</p>
+        <div class="rgrid">@foreach($today as $r) @include('portal.partials.rcard', ['progress' => $todayProgress]) @endforeach</div>
+    @else
+        <div class="empty slim">@icon('calendar'){{ __('No new video today yet. Check earlier days or the Feed.') }}</div>
+    @endif
+</section>
 
 @if($updates->count())
     <div class="head-row"><h2 class="h-sec">@icon('mic') {{ __('Party news') }}</h2><a class="more" href="{{ route('portal.updates') }}">{{ __('See all') }} @icon('arrow')</a></div>

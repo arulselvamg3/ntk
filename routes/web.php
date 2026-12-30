@@ -47,6 +47,11 @@ Route::prefix('portal')->name('portal.')->group(function () {
         Route::get('library/calendar', [Portal\LibraryController::class, 'calendar'])->name('library.calendar');
         Route::get('library/{resource}', [Portal\LibraryController::class, 'show'])->name('library.show');
         Route::get('library/{resource}/download', [Portal\LibraryController::class, 'download'])->name('library.download');
+        Route::get('library/{resource}/go', [Portal\LibraryController::class, 'go'])->name('library.go');
+        Route::get('library/{resource}/share/{platform}', [Portal\LibraryController::class, 'share'])->whereIn('platform', ['whatsapp', 'facebook', 'x', 'telegram'])->name('library.share');
+        Route::post('library/{resource}/shared', [Portal\LibraryController::class, 'shared'])->middleware('throttle:30,1')->name('library.shared');
+        Route::post('library/{resource}/post', [Portal\LibraryController::class, 'post'])->middleware('throttle:10,1')->name('library.post');
+        Route::get('feed', [Portal\FeedController::class, 'index'])->name('feed');
 
         Route::get('forum', [Portal\ForumController::class, 'index'])->name('forum');
         Route::get('updates', [Portal\ForumController::class, 'updates'])->name('updates');
@@ -116,6 +121,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('cadres/{cadre}/status', [Admin\CadreController::class, 'status'])->name('cadres.status');
         Route::resource('cadres', Admin\CadreController::class)->except('show');
         Route::get('resources/{resource}/download', [Admin\ResourceController::class, 'download'])->name('resources.download');
+        Route::get('resources/{resource}/track', [Admin\ResourceController::class, 'track'])->name('resources.track');
         Route::resource('resources', Admin\ResourceController::class)->except('show');
         Route::resource('knowledge', Admin\KnowledgeController::class)->except('show')->parameters(['knowledge' => 'article']);
         Route::resource('announcements', Admin\AnnouncementController::class)->except('show');

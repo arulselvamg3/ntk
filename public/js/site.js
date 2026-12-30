@@ -340,3 +340,34 @@
     el.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); });
     restart();
 })();
+
+/* chip rows: scroll sideways with arrow buttons that show only when there is more to see */
+(() => {
+    const arrow = (dir) => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${dir === 'prev' ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6'}"/></svg>`;
+    document.querySelectorAll('.chips').forEach((row) => {
+        if (row.closest('.hs')) return;
+        const wrap = document.createElement('div');
+        wrap.className = 'hs';
+        row.parentNode.insertBefore(wrap, row);
+        wrap.appendChild(row);
+        const mk = (dir, label) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'hs-btn ' + dir; b.setAttribute('aria-label', label); b.innerHTML = arrow(dir); wrap.appendChild(b); return b; };
+        const prev = mk('prev', 'Scroll left'), next = mk('next', 'Scroll right');
+        const sync = () => {
+            const max = row.scrollWidth - row.clientWidth;
+            prev.hidden = row.scrollLeft <= 2;
+            next.hidden = row.scrollLeft >= max - 2;
+            wrap.classList.toggle('no-more', max <= 2);
+            wrap.classList.toggle('at-start', prev.hidden);
+            wrap.classList.toggle('at-end', next.hidden);
+        };
+        const step = () => Math.max(160, row.clientWidth * 0.7);
+        prev.addEventListener('click', () => row.scrollBy({ left: -step(), behavior: 'smooth' }));
+        next.addEventListener('click', () => row.scrollBy({ left: step(), behavior: 'smooth' }));
+        row.addEventListener('scroll', sync, { passive: true });
+        addEventListener('resize', sync);
+        // bring the chosen chip into view
+        const on = row.querySelector('.on');
+        if (on) row.scrollLeft = Math.max(0, on.offsetLeft - row.clientWidth / 2 + on.offsetWidth / 2);
+        sync();
+    });
+})();

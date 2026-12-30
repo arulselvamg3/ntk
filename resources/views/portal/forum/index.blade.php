@@ -23,7 +23,7 @@
     </div>
 </div>
 
-<div class="pgrid forum">
+<div class="forum-full">
     <div>
         @if($threads->count())
             <div class="feed">@foreach($threads as $t) @include('portal.partials.fcard') @endforeach</div>
@@ -33,30 +33,5 @@
                 <a class="btn btn-sm" href="{{ route('portal.forum.create', $board ? ['board' => $board->slug] : []) }}">@icon('upload') {{ __('Start a discussion') }}</a></div>
         @endif
     </div>
-    <aside class="fside">
-        @if($updates->count())
-            <div class="panel">
-                <h3>@icon('mic') {{ __('Party news') }}</h3>
-                <div class="mini">@foreach($updates as $u)<a href="{{ route('portal.forum.thread', $u) }}"><span class="ic" style="--c:var(--red)">@icon('mic')</span><span>{{ $u->title }}<small class="muted" style="display:block">{{ $u->created_at->diffForHumans() }}</small></span></a>@endforeach</div>
-                <a class="more" href="{{ route('portal.updates') }}">{{ __('See all') }} @icon('arrow')</a>
-            </div>
-        @endif
-        @if($top->where('posts_count', '>', 0)->count())
-            <div class="panel">
-                <h3>@icon('people') {{ __('Most active cadres') }}</h3>
-                <ol class="toplist">@foreach($top->where('posts_count', '>', 0) as $c)<li><span class="avatar sm">{{ $c->initial }}</span><b>{{ $c->name }}</b><em>{{ trans_choice(':count post|:count posts', $c->posts_count, ['count' => $c->posts_count]) }}</em></li>@endforeach</ol>
-                <a class="more" href="{{ route('portal.cadres') }}">{{ __('See all') }} @icon('arrow')</a>
-            </div>
-        @endif
-        <div class="panel rules">
-            <h3>@icon('shield') {{ __('Forum rules') }}</h3>
-            <ul>
-                <li>{{ __('Share facts with sources. If unsure, ask first.') }}</li>
-                <li>{{ __('Give feedback on the work, never on the person.') }}</li>
-                <li>{{ __('No personal attacks, abuse or private details of anyone.') }}</li>
-                <li>{{ __('Use the flag button to tell moderators about a problem.') }}</li>
-            </ul>
-        </div>
-    </aside>
 </div>
 @endsection

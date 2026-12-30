@@ -48,7 +48,7 @@ class Access
         'edit' => 'edit', 'update' => 'edit',
         'destroy' => 'delete',
         // extra actions used by the IT Wing modules
-        'export' => 'view', 'download' => 'view',
+        'export' => 'view', 'download' => 'view', 'track' => 'view',
         'status' => 'edit', 'moderate' => 'edit', 'moderateReply' => 'edit', 'resolve' => 'edit',
         'destroyReply' => 'delete', 'test' => 'edit',
     ];

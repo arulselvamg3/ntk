@@ -6,12 +6,13 @@
 @php
     $me = auth('cadre')->user();
     $officialPost = isset($thread) && $thread instanceof \App\Models\ForumThread && $thread->isOfficial(); // official posts belong under Party news
-    // four plain tabs, one job each; cadres, suggestions and profile live in the name menu at the top
+    // plain tabs in the order of the daily work: news, the day's videos, cadres' reels, talk; cadres, suggestions and profile live in the name menu at the top
     $tabs = [
         ['portal.dashboard', 'grid', __('Today'), 'portal.dashboard'],
         ['portal.updates', 'mic', __('Party news'), $officialPost ? 'portal.forum.thread' : 'portal.updates'],
+        ['portal.library.calendar', 'calendar', __('Videos & files'), 'portal.library*'],
+        ['portal.feed', 'film', __('Feed'), 'portal.feed'],
         ['portal.forum', 'chat', __('Discuss'), $officialPost ? ['portal.forum', 'portal.forum.board'] : ['portal.forum', 'portal.forum.board', 'portal.forum.thread']],
-        ['portal.library', 'folder', __('Videos & files'), 'portal.library*'],
     ];
 @endphp
 <section class="phead slim" style="--c:#0f8b8d">

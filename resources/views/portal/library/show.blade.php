@@ -3,7 +3,7 @@
 @section('heading', $item->tr('title'))
 
 @section('portal')
-<a class="crumb dark" href="{{ route('portal.library') }}">@icon('back') {{ __('Back to the library') }}</a>
+<a class="crumb dark" href="{{ route('portal.library.calendar', ['month' => $item->day->format('Y-m'), 'day' => $item->day->toDateString()]) }}#day">@icon('back') {{ __('Videos & files') }}</a>
 <div class="detail">
     <div>
         @if($item->youtube_embed)
@@ -12,17 +12,72 @@
             <img class="rhero" src="{{ $item->thumb_url }}" alt="">
         @endif
 
-        <div class="row-btns" style="margin:18px 0 28px">
-            @if($item->file_path)
-                <a class="btn btn-green" href="{{ route('portal.library.download', $item) }}">@icon('download') {{ __('Download') }} @if($item->size_label)<small>({{ $item->size_label }})</small>@endif</a>
-            @elseif($item->external_url)
-                <a class="btn btn-green" href="{{ route('portal.library.download', $item) }}" target="_blank" rel="noopener">@icon('external') {{ __('Open / download') }}</a>
+        @php($pct = $cadreTotal ? min(100, round($item->cadres_count / $cadreTotal * 100)) : 0)
+        <section class="task" id="steps" data-shared-url="{{ route('portal.library.shared', $item) }}" data-token="{{ csrf_token() }}" data-link="{{ $item->external_url }}" data-title="{{ $item->tr('title') }}">
+            <div class="task-head">
+                <h2>{{ __('Your 3 steps') }}</h2>
+                <div class="took">
+                    <span><b>{{ $item->cadres_count }}</b> / {{ $cadreTotal }} {{ __('cadres took part') }}</span>
+                    <span>{!! trans_choice(':count post made|:count posts made', $item->posts_count, ['count' => '<b>'.$item->posts_count.'</b>']) !!}</span>
+                </div>
+                <span class="bar" role="img" aria-label="{{ $pct }}%"><i style="width: {{ $pct }}%"></i></span>
+            </div>
+
+            {{-- 1. Watch / get it --}}
+            <div class="step {{ !empty($done['open']) ? 'done' : '' }}" data-step="open">
+                <span class="n"><span>1</span>@icon('check')</span>
+                <div class="sbody">
+                    <b>{{ $item->kind === 'video' ? __('Watch it') : __('Open it') }}</b>
+                    <small>{{ $item->external_url ? __('Open the link and watch it fully. Like and comment there too.') : __('Download it to your phone.') }}</small>
+                    <div class="row-btns">
+                        @if($item->external_url)
+                            <a class="btn btn-sm" href="{{ route('portal.library.go', $item) }}" target="_blank" rel="noopener" data-mark="open">@icon('external') {{ __('Open the video') }}</a>
+                        @endif
+                        @if($item->file_path)
+                            <a class="btn btn-sm {{ $item->external_url ? 'btn-line' : '' }}" href="{{ route('portal.library.download', $item) }}" data-mark="open">@icon('download') {{ __('Download') }} @if($item->size_label)<small>({{ $item->size_label }})</small>@endif</a>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+            {{-- 2. Share --}}
+            @if($item->external_url)
+                <div class="step {{ !empty($done['share']) ? 'done' : '' }}" data-step="share">
+                    <span class="n"><span>2</span>@icon('check')</span>
+                    <div class="sbody">
+                        <b>{{ __('Share it') }}</b>
+                        <small>{{ __('Send it to your groups and post it on your pages.') }}</small>
+                        <div class="sharebtns">
+                            @foreach(['whatsapp', 'facebook', 'x', 'telegram'] as $p)
+                                @php([$pl, $pi] = \App\Models\ResourceAction::PLATFORMS[$p])
+                                <a class="sbtn {{ $p }}" href="{{ route('portal.library.share', [$item, $p]) }}" target="_blank" rel="noopener" data-mark="share">@icon($pi) {{ $pl }}</a>
+                            @endforeach
+                            <button class="sbtn" type="button" data-local-share="copy">@icon('share') <span>{{ __('Copy link') }}</span></button>
+                            <button class="sbtn" type="button" data-local-share="phone" hidden>@icon('share') {{ __('Other apps') }}</button>
+                        </div>
+                    </div>
+                </div>
             @endif
-            @if($item->file_path && $item->external_url)
-                <a class="btn btn-line" href="{{ $item->external_url }}" target="_blank" rel="noopener">@icon('external') {{ __('Open link') }}</a>
-            @endif
-            <a class="btn btn-gold" href="{{ route('portal.forum.create', ['board' => 'share-your-work', 'resource' => $item->id]) }}">@icon('upload') {{ __('I made something with this') }}</a>
-        </div>
+
+            {{-- 3. Make your own and add the link --}}
+            <div class="step {{ !empty($done['post']) ? 'done' : '' }}" data-step="post">
+                <span class="n"><span>{{ $item->external_url ? 3 : 2 }}</span>@icon('check')</span>
+                <div class="sbody">
+                    <b>{{ __('Make your reel or post, then add the link') }}</b>
+                    <small>{{ __('Use this video in your own style. Keep the facts the same. Paste the link of what you published.') }}</small>
+                    <form class="addlink" method="post" action="{{ route('portal.library.post', $item) }}">
+                        @csrf
+                        <input type="url" name="link_url" value="{{ old('link_url') }}" required placeholder="https://www.instagram.com/reel/…" aria-label="{{ __('Link to what you published') }}">
+                        <input type="text" name="caption" value="{{ old('caption') }}" maxlength="500" placeholder="{{ __('A line about it (optional)') }}" aria-label="{{ __('A line about it (optional)') }}">
+                        <button class="btn btn-sm btn-green">@icon('upload') {{ __('Add to Feed') }}</button>
+                    </form>
+                    @error('link_url')<div class="error">{{ $message }}</div>@enderror
+                    @if($mine->count())
+                        <div class="mylinks">@foreach($mine as $t)<a href="{{ $t->link_url }}" target="_blank" rel="noopener nofollow">@icon($t->platform[1] ?? 'external') {{ $t->platform[0] ?? __('Open link') }} <small>{{ $t->created_at->diffForHumans() }}</small></a>@endforeach</div>
+                    @endif
+                </div>
+            </div>
+        </section>
 
         @if($item->tr('description'))<div class="prose">{!! nl2br(e($item->tr('description'))) !!}</div>@endif
 
@@ -41,15 +96,15 @@
             <h3>@icon($item->kind_icon) {{ __($item->kind_label) }}</h3>
             <dl class="meta">
                 @if($item->category)<dt>{{ __('Topic') }}</dt><dd>{{ $item->category->tr('name') }}</dd>@endif
-                <dt>{{ __('Added') }}</dt><dd>{{ $item->created_at->format('d M Y') }}</dd>
                 @if($item->file_name)<dt>{{ __('File') }}</dt><dd class="break">{{ $item->file_name }}</dd>@endif
-                <dt>{{ __('Downloads') }}</dt><dd>{{ $item->download_count }}</dd>
+                <dt>{{ __('Date') }}</dt><dd>{{ $item->day->translatedFormat('j M Y') }}</dd>
             </dl>
         </div>
         @if($shared->count())
             <div class="panel">
-                <h3>@icon('film') {{ __('Made with this') }}</h3>
-                <div class="mini">@foreach($shared as $t)<a href="{{ route('portal.forum.thread', $t) }}"><span class="ic">@icon($t->platform[1] ?? 'chat')</span><span>{{ $t->title }}<small class="muted" style="display:block">{{ $t->cadre?->name }}</small></span></a>@endforeach</div>
+                <h3>@icon('film') {{ __('Made with this') }} <small class="muted">({{ $item->posts_count }})</small></h3>
+                <div class="mini">@foreach($shared as $t)<a href="{{ $t->link_url ?: route('portal.forum.thread', $t) }}" @if($t->link_url) target="_blank" rel="noopener nofollow" @endif><span class="ic">@icon($t->platform[1] ?? 'chat')</span><span>{{ $t->cadre?->name }}<small class="muted" style="display:block">{{ \Illuminate\Support\Str::limit($t->title, 60) }}</small></span></a>@endforeach</div>
+                <a class="more" href="{{ route('portal.feed', ['video' => $item->slug]) }}">{{ __('See all in the Feed') }} @icon('arrow')</a>
             </div>
         @endif
         @if($related->count())
@@ -60,4 +115,25 @@
         @endif
     </aside>
 </div>
+@push('scripts')
+<script>
+(() => {
+    const box = document.getElementById('steps');
+    if (!box) return;
+    const tick = (step) => box.querySelector('[data-step="' + step + '"]')?.classList.add('done');
+    box.querySelectorAll('[data-mark]').forEach((a) => a.addEventListener('click', () => setTimeout(() => tick(a.dataset.mark), 400)));
+    const log = (platform) => fetch(box.dataset.sharedUrl, { method: 'POST', headers: { 'X-CSRF-TOKEN': box.dataset.token, 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ platform }) }).then(() => tick('share')).catch(() => {});
+    const copy = box.querySelector('[data-local-share="copy"]');
+    copy?.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(box.dataset.link); } catch (e) { prompt('{{ __('Copy this link') }}', box.dataset.link); }
+        copy.querySelector('span').textContent = '{{ __('Copied!') }}'; log('copy');
+    });
+    const phone = box.querySelector('[data-local-share="phone"]');
+    if (phone && navigator.share) {
+        phone.hidden = false;
+        phone.addEventListener('click', () => navigator.share({ title: box.dataset.title, url: box.dataset.link }).then(() => log('phone')).catch(() => {}));
+    }
+})();
+</script>
+@endpush
 @endsection

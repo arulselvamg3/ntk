@@ -38,6 +38,32 @@ class Resource extends Model
         return $this->hasMany(ResourceDownload::class);
     }
 
+    public function actions()
+    {
+        return $this->hasMany(ResourceAction::class);
+    }
+
+    /** Cadres' reels and posts made from this item. */
+    public function posts()
+    {
+        return $this->hasMany(ForumThread::class);
+    }
+
+    /** Adds cadres_count (cadres who did anything with it) and posts_count (reels/posts made from it). */
+    public function scopeWithStats($q)
+    {
+        return $q->withCount([
+            'actions as cadres_count' => fn ($a) => $a->select(\Illuminate\Support\Facades\DB::raw('count(distinct cadre_id)')),
+            'posts as posts_count' => fn ($p) => $p->where('is_hidden', false)->whereNotNull('cadre_id'),
+        ]);
+    }
+
+    /** The day it belongs to in the calendar. */
+    public function getDayAttribute(): \Illuminate\Support\Carbon
+    {
+        return ($this->clip_date ?? $this->created_at)->copy()->startOfDay();
+    }
+
     public function scopePublished($q)
     {
         return $q->where('is_published', true);

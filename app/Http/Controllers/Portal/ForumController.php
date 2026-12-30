@@ -41,8 +41,6 @@ class ForumController extends Controller
             'boards' => ForumBoard::where('is_official', false)->withCount(['threads' => fn ($q) => $q->visible()])->orderBy('sort_order')->get(),
             'threads' => $threads,
             'board' => $board,
-            'updates' => ForumThread::official()->visible()->latest()->take(3)->get(),
-            'top' => Cadre::where('status', 'verified')->withPostCount()->take(5)->get(),
         ]);
     }
 
@@ -93,6 +91,9 @@ class ForumController extends Controller
         }
 
         $thread = ForumThread::create($d + ['cadre_id' => $me->id, 'last_activity_at' => now()]);
+        if ($thread->resource_id) {
+            \App\Models\ResourceAction::record($thread->resource, $me, 'post');
+        }
 
         return redirect()->route('portal.forum.thread', $thread)->with('success', __('Posted. Thank you for sharing!'));
     }

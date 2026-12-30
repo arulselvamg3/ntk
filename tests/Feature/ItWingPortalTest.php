@@ -249,8 +249,8 @@ class ItWingPortalTest extends TestCase
         $this->actingAs($c, 'cadre');
         $this->get('/portal/library/calendar?month=2026-11&day=2026-11-05')->assertOk()
             ->assertSee('November 2026')->assertSee('Rally speech')->assertSee('Press meet')
-            ->assertDontSee('Farmers meet')->assertDontSee('Poster art');
-        $this->get('/portal/library/calendar?month=2026-11&day=2026-11-05&kind=all')->assertSee('Poster art');
+            ->assertDontSee('Farmers meet')->assertSee('Poster art');
+        $this->get('/portal/library/calendar?month=2026-11&day=2026-11-05&kind=video')->assertSee('Rally speech')->assertDontSee('Poster art');
         $this->get('/portal/library/calendar?month=2026-11&day=2026-11-20')->assertSee('Farmers meet')->assertDontSee('Rally speech');
         $this->get('/portal/library/calendar?month=garbage')->assertOk();
     }

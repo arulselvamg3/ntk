@@ -161,6 +161,20 @@
     find?.addEventListener('focus', () => groups.forEach(g => state.set(g, g.open)));
     find?.addEventListener('keydown', e => { if (e.key === 'Enter') { const a = [...document.querySelectorAll('.side-nav a')].find(a => !a.hidden && !a.closest('[hidden]')); if (a) location.href = a.href; } if (e.key === 'Escape') { find.value = ''; find.dispatchEvent(new Event('input')); } });
 })();
+// Tab rows: one line, scroll sideways, arrows when there is more
+document.querySelectorAll('.content .tabs').forEach((row) => {
+    const wrap = document.createElement('div'); wrap.className = 'hs';
+    row.parentNode.insertBefore(wrap, row); wrap.appendChild(row);
+    const mk = (dir, d) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'hs-btn ' + dir; b.setAttribute('aria-label', dir === 'prev' ? 'Scroll left' : 'Scroll right');
+        b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>'; wrap.appendChild(b); return b; };
+    const prev = mk('prev', 'M15 6l-6 6 6 6'), next = mk('next', 'M9 6l6 6-6 6');
+    const sync = () => { const max = row.scrollWidth - row.clientWidth; prev.hidden = row.scrollLeft <= 2; next.hidden = row.scrollLeft >= max - 2; };
+    prev.addEventListener('click', () => row.scrollBy({ left: -Math.max(160, row.clientWidth * .7), behavior: 'smooth' }));
+    next.addEventListener('click', () => row.scrollBy({ left: Math.max(160, row.clientWidth * .7), behavior: 'smooth' }));
+    row.addEventListener('scroll', sync, { passive: true }); addEventListener('resize', sync);
+    const on = row.querySelector('.on'); if (on) row.scrollLeft = Math.max(0, on.offsetLeft - row.clientWidth / 2 + on.offsetWidth / 2);
+    sync();
+});
 // Confirm destructive actions
 document.querySelectorAll('form[data-confirm]').forEach(f => f.addEventListener('submit', e => { if (!confirm(f.dataset.confirm)) e.preventDefault(); }));
 // Photos: shrink big camera photos in the browser before upload (a 6 MB phone photo becomes a few hundred KB),
