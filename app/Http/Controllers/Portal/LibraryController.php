@@ -116,6 +116,22 @@ class LibraryController extends Controller
         return redirect()->away($resource->download_url);
     }
 
+    /** Step 1: download a video that is only on Facebook (no original added): straight from Facebook's file server. */
+    public function save(Resource $resource)
+    {
+        $cadre = auth('cadre')->user();
+        abort_unless($resource->visibleTo($cadre) && $resource->external_url, 404);
+        $file = \App\Support\VideoSave::fileUrl($resource->external_url);
+        if (! $file) {
+            return back()->withErrors(['download' => __('This video cannot be downloaded right now. Tap "Open the video" and save it from the app, or try again later.')]);
+        }
+        ResourceDownload::create(['resource_id' => $resource->id, 'cadre_id' => $cadre->id]);
+        $resource->increment('download_count');
+        ResourceAction::record($resource, $cadre, 'open');
+
+        return redirect()->away($file);
+    }
+
     /** Step 2: share on an app (counted), then open that app's share screen. */
     public function share(Resource $resource, string $platform)
     {

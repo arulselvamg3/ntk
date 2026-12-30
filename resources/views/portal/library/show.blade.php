@@ -38,8 +38,18 @@
                         @endif
                         @if($item->file_path)
                             <a class="btn btn-sm {{ $item->external_url || $item->download_url ? 'btn-line' : '' }}" href="{{ route('portal.library.download', $item) }}" data-mark="open">@icon('download') {{ __('Download') }} @if($item->size_label)<small>({{ $item->size_label }})</small>@endif</a>
+                        @elseif(! $item->download_url && $item->external_url)
+                            @if(\App\Support\VideoSave::supports($item->external_url))
+                                <a class="btn btn-sm btn-green" href="{{ route('portal.library.save', $item) }}" data-mark="open" data-busy="{{ __('Getting the file…') }}">@icon('download') {{ __('Download') }}</a>
+                            @else
+                                <button type="button" class="btn btn-sm btn-line" data-toggle-note="dl-note-{{ $item->id }}">@icon('download') {{ __('Download') }}</button>
+                            @endif
                         @endif
                     </div>
+                    @error('download')<p class="dl-note bad">{{ $message }}</p>@enderror
+                    @if(! $item->file_path && ! $item->download_url && $item->external_url && ! \App\Support\VideoSave::supports($item->external_url))
+                        <p class="dl-note" id="dl-note-{{ $item->id }}" hidden>@icon('info') {{ __(':site does not allow downloads from other websites. The IT Wing will add the original file here soon. Until then, tap "Open the video" and use the app\'s own Save or Download.', ['site' => \App\Support\Portal::platform($item->external_url)[0] ?? 'YouTube']) }}</p>
+                    @endif
                 </div>
             </div>
 

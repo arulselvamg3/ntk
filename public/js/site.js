@@ -384,3 +384,15 @@ document.querySelectorAll('.lfilter .lf-dates').forEach((g) => g.addEventListene
     const [from, to] = g.querySelectorAll('input');
     if ((from.value && to.value) || (!from.value && !to.value)) g.closest('form').requestSubmit();
 }));
+
+// Download buttons: show the note for sites that do not allow downloads; "Getting the file…" while Facebook is asked.
+document.querySelectorAll('[data-toggle-note]').forEach((b) => b.addEventListener('click', () => {
+    const n = document.getElementById(b.dataset.toggleNote);
+    if (n) n.hidden = !n.hidden;
+}));
+document.querySelectorAll('a[data-busy]').forEach((a) => a.addEventListener('click', () => {
+    const t = a.innerHTML;
+    a.classList.add('busy');
+    a.lastChild.textContent = ' ' + a.dataset.busy;
+    setTimeout(() => { a.innerHTML = t; a.classList.remove('busy'); }, 8000);
+}));

@@ -2,6 +2,14 @@
 @php($thumb = $t->reel_thumb)
 @php($plat = $t->platform)
 <article class="rtile">
+    @if($t->resource)
+        {{-- The IT Wing video this reel was made from --}}
+        <a class="rt-ref" href="{{ route('portal.library.show', $t->resource) }}" title="{{ __('Made from') }}: {{ $t->resource->tr('title') }}">
+            <span class="ic">@icon($t->resource->kind_icon)</span>
+            <span><small>{{ __('Source video') }} · {{ $t->resource->day->translatedFormat('j M') }}</small><b>{{ $t->resource->tr('title') }}</b></span>
+        </a>
+    @endif
+    <div class="rt-media">
     <a class="rt-open" href="{{ $t->link_url }}" target="_blank" rel="noopener nofollow" title="{{ $t->title }}">
         @if($thumb)<img src="{{ $thumb }}" alt="" loading="lazy" onerror="this.remove()" @class(['yt' => str_contains($thumb, 'i.ytimg.com')])>@endif
         <span class="art">@icon($plat[1] ?? 'film')</span>
@@ -14,4 +22,5 @@
         </span>
     </a>
     <a class="rt-chat" href="{{ route('portal.forum.thread', $t) }}" title="{{ __('Comments') }}" aria-label="{{ __('Comments') }}: {{ $t->reply_count }}">@icon('chat') {{ $t->reply_count }}</a>
+    </div>
 </article>

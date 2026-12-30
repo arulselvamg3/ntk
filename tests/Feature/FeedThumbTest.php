@@ -65,4 +65,46 @@ class FeedThumbTest extends TestCase
         $this->get('/portal/feed')->assertOk()->assertSee('class="rtile"', false)
             ->assertSee('storage/'.$ig->link_image)->assertSee('i.ytimg.com/vi/aqz-KE-bpKQ');
     }
+
+    public function test_download_button_for_facebook_and_note_for_youtube(): void
+    {
+        Http::fake([
+            'facebook-video-downloader.fly.dev/*' => Http::sequence()
+                ->push(['success' => true, 'links' => ['Download Low Quality' => 'https://video-x.xx.fbcdn.net/v/low.mp4?a=1', 'Download High Quality' => 'https://video-x.xx.fbcdn.net/v/hd.mp4?a=1']])
+                ->push(['success' => true, 'links' => ['Download High Quality' => 'https://evil.example.com/x.mp4']]),
+        ]);
+        $cadre = Cadre::create(['name' => 'Kayal', 'phone' => '9000000001', 'email' => 'k@test.local', 'district' => 'Madurai',
+            'password' => 'password1', 'status' => 'verified', 'level' => 'member']);
+        $fb = Resource::create(['kind' => 'video', 'title' => 'FB speech', 'slug' => 'fb', 'external_url' => 'https://www.facebook.com/watch/?v=123',
+            'clip_date' => today()->toDateString(), 'min_level' => 'member', 'is_published' => true]);
+        $yt = Resource::create(['kind' => 'video', 'title' => 'YT speech', 'slug' => 'yt', 'external_url' => 'https://youtu.be/abcdefghijk',
+            'clip_date' => today()->toDateString(), 'min_level' => 'member', 'is_published' => true]);
+        $other = Resource::create(['kind' => 'video', 'title' => 'FB two', 'slug' => 'fb2', 'external_url' => 'https://www.facebook.com/watch/?v=456',
+            'clip_date' => today()->toDateString(), 'min_level' => 'member', 'is_published' => true]);
+
+        $this->actingAs($cadre, 'cadre')->get('/portal/library/fb')->assertSee('/portal/library/fb/save');
+        $this->get('/portal/library/fb/save')->assertRedirect('https://video-x.xx.fbcdn.net/v/hd.mp4?a=1&dl=1');
+        $this->assertSame(1, $fb->fresh()->download_count);
+        $this->get('/portal/library/fb/save')->assertRedirect('https://video-x.xx.fbcdn.net/v/hd.mp4?a=1&dl=1'); // cached: Facebook asked once
+        Http::assertSentCount(1);
+
+        $this->from('/portal/library/fb2')->get('/portal/library/fb2/save')->assertRedirect('/portal/library/fb2')->assertSessionHasErrors('download'); // not a Facebook file server
+
+        $this->get('/portal/library/yt')->assertDontSee('/portal/library/yt/save')->assertSee('does not allow downloads');
+        $this->get('/portal/library/yt/save')->assertSessionHasErrors('download');
+
+        $yt->update(['download_url' => 'https://drive.google.com/file/d/x/view']);
+        $this->get('/portal/library/yt')->assertSee('Download original')->assertDontSee('does not allow downloads');
+    }
+
+    public function test_feed_tile_names_the_video_it_was_made_from(): void
+    {
+        $cadre = Cadre::create(['name' => 'Kayal', 'phone' => '9000000001', 'email' => 'k@test.local', 'district' => 'Madurai',
+            'password' => 'password1', 'status' => 'verified', 'level' => 'member']);
+        Resource::create(['kind' => 'video', 'title' => 'CM water speech', 'slug' => 'cm', 'external_url' => 'https://youtu.be/abcdefghijk',
+            'clip_date' => today()->toDateString(), 'min_level' => 'member', 'is_published' => true]);
+        $this->actingAs($cadre, 'cadre')->post('/portal/library/cm/post', ['links' => [['url' => 'https://youtube.com/shorts/aqz-KE-bpKQ', 'caption' => 'My cut']]]);
+
+        $this->get('/portal/feed')->assertSee('class="rt-ref"', false)->assertSee('CM water speech')->assertSee('My cut');
+    }
 }

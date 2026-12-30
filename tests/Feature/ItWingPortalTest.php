@@ -395,6 +395,6 @@ class ItWingPortalTest extends TestCase
         $this->assertNull(Cadre::where('email', 'kani@test.local')->value('phone'));
         $this->assertSame(2, Cadre::whereNull('phone')->count(), 'many cadres may have no number');
         auth('cadre')->logout();
-        $this->get('/portal/register')->assertOk()->assertSee('Abroad (migrant)')->assertSee('Malaysia');
+        $this->get('/portal/register')->assertOk()->assertSee('value="abroad"', false)->assertSee('value="Malaysia"', false);
     }
 }

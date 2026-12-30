@@ -16,7 +16,7 @@
         @forelse($items as $r)
             <tr>
                 <td>@if($r->thumb_url)<img class="thumb" src="{{ $r->thumb_url }}" alt="">@endif</td>
-                <td><b>{{ $r->title }}</b><br><small>{{ $r->file_name ?: $r->external_url }}</small><br><small class="muted"><b>{{ $r->cadres_count }}</b>/{{ $cadreTotal }} cadres took part · <b>{{ $r->posts_count }}</b> {{ $r->posts_count == 1 ? 'post' : 'posts' }} · {{ $r->download_count }} downloads</small></td>
+                <td><b>{{ $r->title }}</b>@if(! $r->file_path && ! $r->download_url && ! \App\Support\VideoSave::supports($r->external_url)) <a class="pill off" href="{{ route('admin.resources.edit', $r) }}" title="Cadres cannot download this video. Add the original file or its Google Drive link.">no download file</a>@endif<br><small>{{ $r->file_name ?: $r->external_url }}</small><br><small class="muted"><b>{{ $r->cadres_count }}</b>/{{ $cadreTotal }} cadres took part · <b>{{ $r->posts_count }}</b> {{ $r->posts_count == 1 ? 'post' : 'posts' }} · {{ $r->download_count }} downloads</small></td>
                 <td>{{ $r->kind_label }}</td>
                 <td>{{ $r->category?->name }}</td>
                 <td>{{ \App\Support\Portal::LEVELS[$r->min_level] ?? $r->min_level }}{{ $r->min_level === 'member' ? 's (all)' : 's +' }}</td>

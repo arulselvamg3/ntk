@@ -1540,3 +1540,22 @@ p.small { font-size: .9rem; margin: -6px 0 12px; }
 .seg-radio label { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 14px; background: var(--mist); font-weight: 700; cursor: pointer; }
 .seg-radio label:has(input:checked) { background: #fff; box-shadow: inset 0 0 0 2px var(--red); }
 .seg-radio input { width: 18px; height: 18px; accent-color: var(--red); }
+
+/* Step 1: download note */
+.dl-note { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: #fff7e0; color: var(--ink-2); font-size: .9rem; line-height: 1.5; }
+.dl-note[hidden] { display: none; }
+.dl-note.bad { background: #fdecea; color: #a1160f; }
+.dl-note .i { width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; color: #b77900; }
+a.busy { opacity: .75; pointer-events: none; }
+
+/* Feed tile header: the IT Wing video the reel was made from */
+.rtile { display: flex; flex-direction: column; background: #fff; box-shadow: inset 0 0 0 1px var(--line), var(--shadow-sm); }
+.rt-media { position: relative; border-radius: 0 0 16px 16px; overflow: hidden; background: var(--night); }
+.rt-ref { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 10px; color: var(--ink); }
+.rt-ref .ic { display: grid; place-items: center; flex-shrink: 0; width: 30px; height: 30px; border-radius: 9px; background: color-mix(in srgb, var(--red) 12%, #fff); color: var(--red); }
+.rt-ref .ic .i { width: 16px; height: 16px; }
+.rt-ref > span:last-child { display: grid; min-width: 0; line-height: 1.25; }
+.rt-ref small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-3); font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+.rt-ref b { overflow: hidden; font-size: .84rem; text-overflow: ellipsis; white-space: nowrap; }
+.rt-ref:hover b { color: var(--red); }
+.rtile:not(:has(.rt-ref)) .rt-media { border-radius: 16px; }

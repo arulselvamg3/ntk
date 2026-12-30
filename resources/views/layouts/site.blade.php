@@ -136,7 +136,6 @@
             <span>{{ site_text('tagline') }}</span>
         </div>
     </div>
-    <div class="tricolor"></div>
 </footer>
 
 <nav class="tabbar" aria-label="{{ __('Quick menu') }}">
