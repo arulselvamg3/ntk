@@ -68,7 +68,7 @@ class ResourceTrackingTest extends TestCase
 
         $this->get('/portal/library/cm-water')->assertOk()->assertSee('Your 3 steps')->assertSee('Instagram')
             ->assertSeeInOrder(['<b>1</b> / 2', 'cadres took part'], false);
-        $this->get('/portal/feed')->assertOk()->assertSee('My take on water rights')->assertSee('CM speech on water');
+        $this->get('/portal/feed')->assertOk()->assertSee('My take on water rights')->assertSee('class="rtile"', false);
         $this->get('/portal/feed?show=mine')->assertSee('My take on water rights');
         $this->get('/portal')->assertOk()->assertSee('My dashboard')->assertSee('CM speech on water')->assertSee('Done');
         $this->get('/portal?period=yesterday')->assertOk()->assertDontSee('CM speech on water');

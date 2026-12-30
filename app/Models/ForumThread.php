@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class ForumThread extends Model
 {
-    protected $fillable = ['board_id', 'cadre_id', 'user_id', 'resource_id', 'title', 'body', 'link_url', 'image', 'is_pinned', 'is_locked',
+    protected $fillable = ['board_id', 'cadre_id', 'user_id', 'resource_id', 'title', 'body', 'link_url', 'link_image', 'image', 'is_pinned', 'is_locked',
         'is_hidden', 'reply_count', 'last_activity_at'];
 
     protected $casts = ['is_pinned' => 'boolean', 'is_locked' => 'boolean', 'is_hidden' => 'boolean', 'last_activity_at' => 'datetime'];
@@ -84,6 +84,26 @@ class ForumThread extends Model
     public function getLinkThumbAttribute(): ?string
     {
         return $this->link_url ? YouTube::thumb($this->link_url) : null;
+    }
+
+    /** The picture for a Feed tile: the reel's own picture, else the post's photo, else the video it was made from. */
+    public function getReelThumbAttribute(): ?string
+    {
+        if ($this->link_image && $this->link_image !== '-') {
+            return asset('storage/'.$this->link_image);
+        }
+
+        return $this->link_thumb ?? $this->image_url ?? $this->resource?->thumb_url;
+    }
+
+    protected static function booted(): void
+    {
+        static::created(fn (ForumThread $t) => \App\Support\LinkPreview::later($t));
+        static::deleted(function (ForumThread $t) {
+            if ($t->link_image && $t->link_image !== '-') {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($t->link_image);
+            }
+        });
     }
 
     /** Refresh the cached reply count and activity time after a reply is added, hidden or removed. */

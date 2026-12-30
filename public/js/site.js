@@ -377,5 +377,10 @@ document.querySelectorAll('[data-lf-toggle]').forEach((b) => b.addEventListener(
     const more = b.closest('.lfilter').querySelector('.lf-more');
     more.hidden = !more.hidden;
     b.setAttribute('aria-expanded', String(!more.hidden));
-    if (!more.hidden) more.querySelector('input, select')?.focus();
+}));
+// A dropdown filter applies as soon as it is picked; a date range once both ends are set (or one is cleared).
+document.querySelectorAll('.lfilter [data-lf-auto]').forEach((el) => el.addEventListener('change', () => el.form.requestSubmit()));
+document.querySelectorAll('.lfilter .lf-dates').forEach((g) => g.addEventListener('change', () => {
+    const [from, to] = g.querySelectorAll('input');
+    if ((from.value && to.value) || (!from.value && !to.value)) g.closest('form').requestSubmit();
 }));

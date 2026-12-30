@@ -1,19 +1,17 @@
-{{-- A cadre's reel or post in the Feed. params: $t (ForumThread with link_url) --}}
-@php($thumb = $t->link_thumb ?? $t->image_url ?? $t->resource?->thumb_url)
+{{-- A cadre's reel or post in the Feed, as a picture tile. Tap = open it on Instagram/YouTube…; the bubble = its comments. params: $t (ForumThread with link_url) --}}
+@php($thumb = $t->reel_thumb)
 @php($plat = $t->platform)
-<article class="reelc">
-    <a class="rthumb" href="{{ $t->link_url }}" target="_blank" rel="noopener nofollow" aria-label="{{ __('Open and watch') }}: {{ $t->title }}">
-        @if($thumb)<img src="{{ $thumb }}" alt="" loading="lazy">@else<span class="art">@icon($plat[1] ?? 'film')</span>@endif
-        <span class="playbtn">@icon('play')</span>
-        @if($plat)<span class="kind">@icon($plat[1]) {{ $plat[0] }}</span>@endif
+<article class="rtile">
+    <a class="rt-open" href="{{ $t->link_url }}" target="_blank" rel="noopener nofollow" title="{{ $t->title }}">
+        @if($thumb)<img src="{{ $thumb }}" alt="" loading="lazy" onerror="this.remove()" @class(['yt' => str_contains($thumb, 'i.ytimg.com')])>@endif
+        <span class="art">@icon($plat[1] ?? 'film')</span>
+        @if($plat)<span class="kind kind-{{ $plat[1] }}">@icon($plat[1]) <span>{{ $plat[0] }}</span></span>@endif
+        <span class="rt-play">@icon('play')</span>
+        <span class="rt-foot">
+            <span class="rt-who"><span class="avatar sm">{{ $t->cadre?->initial ?? '?' }}</span><b>{{ $t->cadre?->name ?? __('Former member') }}</b></span>
+            <span class="rt-cap">{{ $t->title }}</span>
+            <small>{{ $t->created_at->diffForHumans() }}@if($t->cadre?->district) · {{ __($t->cadre->district) }}@endif</small>
+        </span>
     </a>
-    <div class="rbody">
-        @include('portal.partials.who', ['m' => $t, 'small' => true])
-        <p class="cap">{{ $t->title }}</p>
-        @if($t->resource)<a class="from" href="{{ route('portal.library.show', $t->resource) }}">@icon('folder') {{ __('Made from') }}: {{ $t->resource->tr('title') }}</a>@endif
-        <div class="racts">
-            <a class="mini-btn go" href="{{ $t->link_url }}" target="_blank" rel="noopener nofollow">@icon('external') {{ __('Watch & share') }}</a>
-            <a class="mini-btn" href="{{ route('portal.forum.thread', $t) }}">@icon('chat') {{ $t->reply_count }}</a>
-        </div>
-    </div>
+    <a class="rt-chat" href="{{ route('portal.forum.thread', $t) }}" title="{{ __('Comments') }}" aria-label="{{ __('Comments') }}: {{ $t->reply_count }}">@icon('chat') {{ $t->reply_count }}</a>
 </article>

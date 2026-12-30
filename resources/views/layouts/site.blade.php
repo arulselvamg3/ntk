@@ -113,43 +113,21 @@
 </main>
 
 <footer class="footer">
-    <div class="container">
-        <div class="cols">
-            <div>
-                <a class="flogo" href="{{ route('home') }}"><span class="logo-mark"><img src="{{ site_image('logo', 'ntk-emblem.png') }}" alt=""></span><b>{{ site_text('site_name', 'Naam Tamilar Katchi') }}</b></a>
-                <p>{{ site_text('about_short') }}</p>
-                @include('partials.socials')
-            </div>
-            <div>
-                <h4>{{ __('Watch & read') }}</h4>
-                <ul>
-                    <li><a href="{{ route('videos.index', ['type' => 'explanation']) }}">{{ __('Schemes explained') }}</a></li>
-                    <li><a href="{{ route('videos.index', ['type' => 'speech']) }}">{{ __('Speeches') }}</a></li>
-                    <li><a href="{{ route('schemes.index') }}">{{ __('All schemes') }}</a></li>
-                    <li><a href="{{ route('gallery') }}">{{ __('Photos') }}</a></li>
-                    <li><a href="{{ route('knowledge.index') }}">{{ __('Facts & policy') }}</a></li>
-                    <li><a href="{{ route('knowledge.index', ['type' => 'factcheck']) }}">{{ __('Fact checks') }}</a></li>
-                </ul>
-            </div>
-            <div>
-                <h4>{{ __('Party') }}</h4>
-                <ul>
-                    @foreach($menuPages as $mp)<li><a href="{{ route('page', $mp) }}">{{ $mp->tr('title') }}</a></li>@endforeach
-                    <li><a href="{{ route('leaders') }}">{{ __('Leaders') }}</a></li>
-                    <li><a href="{{ route('contact') }}">{{ __('Contact us') }}</a></li>
-                    <li><a href="{{ route('portal.dashboard') }}">{{ __('IT Wing portal') }}</a></li>
-                    <li><a href="{{ route('portal.register') }}">{{ __('Register as a cadre') }}</a></li>
-                </ul>
-            </div>
-            <div>
-                <h4>{{ __('Reach us') }}</h4>
-                <ul class="contact">
-                    @if(!empty($site['address']))<li>@icon('pin') <span>{!! nl2br(e($site['address'])) !!}</span></li>@endif
-                    @if(!empty($site['phone']))<li>@icon('phone') <a href="tel:{{ $site['phone'] }}">{{ $site['phone'] }}</a></li>@endif
-                    @if(!empty($site['email']))<li>@icon('mail') <a href="mailto:{{ $site['email'] }}">{{ $site['email'] }}</a></li>@endif
-                    <li>@icon('arrow') <a href="{{ route('contact') }}">{{ __('Send us a message') }}</a></li>
-                </ul>
-            </div>
+    <div class="container fband">
+        <a class="flogo" href="{{ route('home') }}"><span class="logo-mark"><img src="{{ site_image('logo', 'ntk-emblem.png') }}" alt=""></span><b>{{ site_text('site_name', 'Naam Tamilar Katchi') }}</b></a>
+        {{-- Only what the header does not already show --}}
+        <nav class="flinks" aria-label="{{ __('More pages') }}">
+            @foreach($menuPages as $mp)<a href="{{ route('page', $mp) }}">{{ $mp->tr('title') }}</a>@endforeach
+            <a href="{{ route('knowledge.index', ['type' => 'factcheck']) }}">{{ __('Fact checks') }}</a>
+            <a href="{{ route('contact') }}">{{ __('Contact us') }}</a>
+            @unless($cadreMe)<a href="{{ route('portal.register') }}">{{ __('Register as a cadre') }}</a>@endunless
+        </nav>
+        <div class="freach">
+            <b>{{ __('Reach us') }}</b>
+            @if(!empty($site['phone']))<a href="tel:{{ $site['phone'] }}">@icon('phone') {{ $site['phone'] }}</a>@endif
+            @if(!empty($site['email']))<a href="mailto:{{ $site['email'] }}">@icon('mail') {{ $site['email'] }}</a>@endif
+            <a href="{{ route('contact') }}">@icon('chat') {{ __('Send us a message') }}</a>
+            @include('partials.socials')
         </div>
     </div>
     <div class="footer-bottom">
