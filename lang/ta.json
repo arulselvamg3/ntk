@@ -643,5 +643,8 @@
     "Source video": "மூலக் காணொளி",
     "Other posts": "பிற பதிவுகள்",
     "Not made from a party video": "கட்சிக் காணொளியிலிருந்து அல்ல",
-    ":count reel|:count reels": ":count ரீல்|:count ரீல்கள்"
+    ":count reel|:count reels": ":count ரீல்|:count ரீல்கள்",
+    "Naam Tamilar Katchi": "நாம் தமிழர் கட்சி",
+    "Pause the background video": "பின்னணிக் காணொளியை நிறுத்து",
+    "Play the background video": "பின்னணிக் காணொளியை இயக்கு"
 }

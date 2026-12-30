@@ -2,10 +2,26 @@
 
 @section('content')
 {{-- ============ HERO: one message, one action ============ --}}
-<section class="hero">
-    @if($featured)<div class="hero-bg" style="background-image:url('{{ $featured->thumb_url }}')"></div>@endif
+@php
+    $banner = \App\Support\Banner::get();
+@endphp
+<section class="hero {{ $banner ? 'has-video' : '' }}">
+    @if($banner)
+        <div class="hero-video" style="{{ \App\Support\Banner::style($banner) }}" aria-hidden="true">
+            <video data-hero-video muted loop playsinline preload="auto" @if($banner['poster']) poster="{{ $banner['poster'] }}" @endif>
+                <source src="{{ $banner['video'] }}" type="video/{{ str_ends_with($banner['video'], '.webm') ? 'webm' : 'mp4' }}">
+            </video>
+        </div>
+        <button type="button" class="hv-toggle" data-hv-toggle aria-pressed="false" aria-label="{{ __('Pause the background video') }}" data-on="{{ __('Pause the background video') }}" data-off="{{ __('Play the background video') }}">
+            <svg class="i hv-pause" viewBox="0 0 24 24"><path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor"/></svg>
+            <svg class="i hv-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+        </button>
+    @elseif($featured)
+        <div class="hero-bg" style="background-image:url('{{ $featured->thumb_url }}')"></div>
+    @endif
     <div class="container hero-grid">
         <div class="hero-copy rise">
+            @if($banner)<span class="hero-kicker"><i></i>{{ site_text('site_name', __('Naam Tamilar Katchi')) }}</span>@endif
             <h1>{!! site_text('hero_title', __('Our schemes.<br>Your <span class="grad-text">future.</span>')) !!}</h1>
             <p class="lead">{{ site_text('hero_subtitle', __('Simple videos and pictures that explain what we will do for you, your family and your village.')) }}</p>
             <div class="hero-cta">

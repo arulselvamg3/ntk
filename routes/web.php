@@ -111,6 +111,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('messages', Admin\MessageController::class)->only(['index', 'show', 'destroy']);
 
         Route::get('settings', [Admin\SettingController::class, 'edit'])->name('settings');
+        Route::get('banner', [Admin\BannerController::class, 'index'])->name('banner.index');
+        Route::put('banner', [Admin\BannerController::class, 'update'])->name('banner.update');
         Route::get('mail', [Admin\MailController::class, 'index'])->name('mail.index');
         Route::put('mail', [Admin\MailController::class, 'update'])->name('mail.update');
         Route::get('push', [Admin\PushController::class, 'index'])->name('push.index');

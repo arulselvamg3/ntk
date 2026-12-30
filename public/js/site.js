@@ -305,6 +305,30 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && m.open) { m.open = false; m.querySelector('summary').focus(); } });
 })();
 
+/* home banner background video: plays muted in a loop; stays still for reduced motion or data saver, with a pause button */
+(() => {
+    const v = document.querySelector('[data-hero-video]'), btn = document.querySelector('[data-hv-toggle]');
+    if (!v) return;
+    const box = v.parentNode;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
+    const set = (playing) => {
+        if (!btn) return;
+        btn.setAttribute('aria-pressed', playing ? 'false' : 'true');
+        btn.setAttribute('aria-label', playing ? btn.dataset.on : btn.dataset.off);
+    };
+    const play = () => { const p = v.play(); if (p) p.then(() => set(true)).catch(() => set(false)); };
+    v.addEventListener('playing', () => box.classList.add('ready'));
+    v.addEventListener('loadeddata', () => box.classList.add('ready'));
+    if (still) { v.preload = 'metadata'; set(false); } else { play(); }
+    if (btn) btn.addEventListener('click', () => { if (v.paused) play(); else { v.pause(); set(false); } });
+    // save battery: pause while the banner is off screen or the tab is hidden
+    let mine = false;
+    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting && !v.paused) { v.pause(); mine = true; }
+        else if (e.isIntersecting && mine) { mine = false; v.play().catch(() => {}); }
+    }).observe(box);
+})();
+
 /* hero video slider: auto-advance, arrows, dots, swipe; pauses on hover/focus and when the tab is hidden */
 (() => {
     const el = document.querySelector('[data-hslider]');

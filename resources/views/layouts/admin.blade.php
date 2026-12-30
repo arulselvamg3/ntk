@@ -31,6 +31,7 @@
     // Items the role cannot open are left out; empty groups are hidden.
     $menu = [
         'site' => ['Website pages', 'home', [
+            ['admin.banner.index', 'film', 'Home banner', 'banner.view', 'admin.banner.*', null],
             ['admin.schemes.index', 'scroll', 'Schemes', 'schemes.view', 'admin.schemes.*', null],
             ['admin.categories.index', 'tag', 'Topics', 'categories.view', 'admin.categories.*', null],
             ['admin.leaders.index', 'people', 'Leaders', 'leaders.view', 'admin.leaders.*', null],

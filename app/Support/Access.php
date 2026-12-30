@@ -23,6 +23,7 @@ class Access
         'gallery' => ['Gallery photos', 'Content', ['view', 'create', 'edit', 'delete']],
         'albums' => ['Albums', 'Content', ['view', 'create', 'edit', 'delete']],
         'pages' => ['CMS pages', 'Content', ['view', 'create', 'edit', 'delete']],
+        'banner' => ['Home banner (background video)', 'Content', ['view', 'edit']],
         'leaders' => ['Leaders', 'Content', ['view', 'create', 'edit', 'delete']],
         'messages' => ['Messages & joins', 'People', ['view', 'delete']],
         'cadres' => ['Cadres (registration & verification)', 'IT Wing', ['view', 'create', 'edit', 'delete']],
