@@ -21,7 +21,10 @@ class AnnouncementController extends AdminController
 
     public function store(Request $request)
     {
-        Announcement::create($this->data($request) + ['created_by' => auth()->id()]);
+        $a = Announcement::create($this->data($request) + ['created_by' => auth()->id()]);
+        if ($a->is_published) {
+            \App\Support\Push::partyNews($a->title_ta ?: $a->title, route('portal.updates'));
+        }
 
         return redirect()->route('admin.announcements.index')->with('success', 'Announcement published.');
     }

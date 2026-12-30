@@ -563,5 +563,15 @@
     ":count link added to the Feed. Thank you!|:count links added to the Feed. Thank you!": ":count இணைப்பு பதிவுகளில் சேர்க்கப்பட்டது. நன்றி!|:count இணைப்புகள் பதிவுகளில் சேர்க்கப்பட்டன. நன்றி!",
     "These links are already in the Feed.": "இந்த இணைப்புகள் ஏற்கனவே பதிவுகளில் உள்ளன.",
     "This does not look like a link. Copy it from the app and paste it here.": "இது இணைப்பு போலத் தெரியவில்லை. செயலியிலிருந்து நகலெடுத்து இங்கே ஒட்டுங்கள்.",
-    "The same link is there twice.": "ஒரே இணைப்பு இரண்டு முறை உள்ளது."
+    "The same link is there twice.": "ஒரே இணைப்பு இரண்டு முறை உள்ளது.",
+    "Turn on notifications": "அறிவிப்புகளை இயக்கு",
+    "Notifications on": "அறிவிப்புகள் இயக்கத்தில்",
+    "Notifications blocked": "அறிவிப்புகள் தடுக்கப்பட்டுள்ளன",
+    "Install app": "செயலியாக நிறுவு",
+    "New videos and party news on your phone": "புதிய காணொளிகள், செய்திகள் உங்கள் கைபேசியில்",
+    "NTK IT Wing on your home screen": "முகப்புத் திரையில் IT Wing",
+    "Could not change notifications": "அறிவிப்புகளை மாற்ற முடியவில்லை",
+    "On iPhone: tap Share, then \"Add to Home Screen\".": "ஐபோனில்: பகிர் (Share) பொத்தானைத் தொட்டு \"Add to Home Screen\" தேர்வு செய்யுங்கள்.",
+    "On iPhone: tap Share, then \"Add to Home Screen\". Open the app from the Home Screen and turn notifications on there.": "ஐபோனில்: பகிர் (Share) → \"Add to Home Screen\". பிறகு முகப்புத் திரையிலிருந்து செயலியைத் திறந்து அறிவிப்புகளை இயக்குங்கள்.",
+    "Notifications are blocked for this site. Allow them in the browser settings (the lock icon next to the address), then try again.": "இந்தத் தளத்துக்கு அறிவிப்புகள் தடுக்கப்பட்டுள்ளன. முகவரிக்கு அருகிலுள்ள பூட்டு குறியைத் தொட்டு அனுமதித்து, மீண்டும் முயலுங்கள்."
 }

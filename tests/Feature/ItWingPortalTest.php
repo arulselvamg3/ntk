@@ -228,7 +228,7 @@ class ItWingPortalTest extends TestCase
 
         $this->actingAs($c, 'cadre')->get('/portal/updates')->assertOk()->assertSee('Share the rally clip today')->assertSee('NTK IT Wing');
         $this->get('/portal/forum')->assertOk()->assertDontSee('<h3>Share the rally clip today', false);
-        $this->get('/portal')->assertOk()->assertSee('Party news'); // the dashboard links to it as a tile
+        $this->get('/portal')->assertOk()->assertSee('Party news'); // in the tab bar
         $this->post("/portal/forum/t/{$u->id}/reply", ['body' => 'Done in Madurai!'])->assertRedirect();
         $this->assertSame(1, $u->fresh()->reply_count);
         $this->delete("/portal/forum/thread/{$u->id}")->assertForbidden();

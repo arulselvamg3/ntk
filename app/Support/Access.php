@@ -39,6 +39,7 @@ class Access
         'roles' => ['Roles & permissions', 'System', ['view', 'create', 'edit', 'delete']],
         'activity' => ['Activity log', 'System', ['view']],
         'mail' => ['Email (SMTP) settings & log', 'System', ['view', 'edit']],
+        'push' => ['Push notifications', 'System', ['view', 'edit']],
     ];
 
     /** Controller method => action. */
@@ -50,11 +51,11 @@ class Access
         // extra actions used by the IT Wing modules
         'export' => 'view', 'download' => 'view', 'track' => 'view',
         'status' => 'edit', 'moderate' => 'edit', 'moderateReply' => 'edit', 'resolve' => 'edit',
-        'destroyReply' => 'delete', 'test' => 'edit',
+        'destroyReply' => 'delete', 'test' => 'edit', 'send' => 'edit',
     ];
 
     /** Admin routes every signed-in CMS user may open. */
-    public const OPEN_ROUTES = ['admin.dashboard', 'admin.logout', 'admin.password', 'admin.password.update', 'admin.denied'];
+    public const OPEN_ROUTES = ['admin.dashboard', 'admin.logout', 'admin.password', 'admin.password.update', 'admin.denied', 'admin.push.subscribe', 'admin.push.unsubscribe'];
 
     /** Every valid permission string. */
     public static function all(): array

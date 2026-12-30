@@ -1453,3 +1453,15 @@ p.small { font-size: .9rem; margin: -6px 0 12px; }
     .addlinks .addlink .al-del { grid-row: 1; grid-column: 2; }
     .al-acts .btn { flex: 1 1 auto; justify-content: center; }
 }
+
+/* Install app + notifications (name menu, drawer, dashboard tiles) */
+[data-push-toggle][hidden], [data-pwa-install][hidden] { display: none !important; }
+[data-push-toggle].is-on { color: #18a04f; }
+[data-push-toggle].is-on .ic { background: #e3f5e9; color: #18a04f; }
+[data-push-toggle][data-state="blocked"] { color: var(--ink-3); }
+.nav-me .me-links button[data-push-toggle], .nav-me .me-links button[data-pwa-install] { color: var(--ink); }
+.nav-me .me-links button[data-push-toggle].is-on { color: #18a04f; }
+.me-pop button[data-push-toggle], .me-pop button[data-pwa-install] { color: var(--ink); }
+.me-pop button[data-push-toggle].is-on { color: #18a04f; }
+.me-pop button[data-push-toggle] .i, .me-pop button[data-pwa-install] .i { color: var(--ink-3); }
+.me-pop button[data-push-toggle].is-on .i { color: #18a04f; }

@@ -26,6 +26,7 @@ class Notify
         if (! in_array($c->status, ['verified', 'rejected', 'suspended'], true)) {
             return;
         }
+        Push::account($c);
         Mailer::send('cadre_status', $c->email, function () use ($c) {
             $content = [
                 'verified' => [__('Your IT Wing account is ready'), __('Welcome to the IT Wing portal, :name', ['name' => $c->name]),
@@ -47,6 +48,7 @@ class Notify
         if (! $c || ! $s->reply) {
             return;
         }
+        Push::suggestionReply($s);
         Mailer::send('suggestion_reply', $c->email, fn () => new Notice(
             __('The IT Wing replied to your suggestion'),
             $s->subject,
@@ -68,6 +70,7 @@ class Notify
 
     public static function adminNewCadre(Cadre $c): void
     {
+        Push::staff('staff_new_cadre', 'New cadre: '.$c->name, trim($c->phone.' · '.$c->district, ' ·'), route('admin.cadres.index', ['status' => 'pending']));
         Mailer::send('admin_new_cadre', Mailer::adminAddress(), fn () => new Notice(
             'New cadre waiting for verification: '.$c->name,
             'A new cadre registered',
@@ -78,6 +81,7 @@ class Notify
     public static function adminNewMessage(Message $m): void
     {
         $kind = $m->type === 'join' ? 'join request' : 'message';
+        Push::staff('staff_new_message', "New $kind from {$m->name}", \Illuminate\Support\Str::limit((string) ($m->subject ?: $m->message), 160), route('admin.messages.show', $m));
         Mailer::send('admin_new_message', Mailer::adminAddress(), fn () => new Notice(
             "New $kind from {$m->name}",
             "New $kind from the website",
@@ -91,6 +95,7 @@ class Notify
 
     public static function adminNewSuggestion(Suggestion $s): void
     {
+        Push::staff('staff_new_suggestion', 'New suggestion: '.$s->subject, \Illuminate\Support\Str::limit($s->message, 160), route('admin.suggestions.show', $s));
         Mailer::send('admin_new_suggestion', Mailer::adminAddress(), fn () => new Notice(
             'New suggestion: '.$s->subject,
             'A cadre sent a suggestion',

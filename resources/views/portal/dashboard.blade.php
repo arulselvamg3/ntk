@@ -46,13 +46,10 @@
 {{-- Every page of the portal as a tile --}}
 <h2 class="h-sec">@icon('grid') {{ __('Go to') }}</h2>
 <div class="tiles">
-    <a href="{{ route('portal.updates') }}" style="--c:#e3241b"><span class="ic">@icon('mic')</span><b>{{ __('Party news') }}</b><small>{{ $tiles['news'] ? trans_choice(':count new today|:count new today', $tiles['news'], ['count' => $tiles['news']]) : __('Official posts') }}</small></a>
-    <a href="{{ route('portal.library.calendar') }}" style="--c:#0f8b8d"><span class="ic">@icon('calendar')</span><b>{{ __('Videos & files') }}</b><small>{{ trans_choice(':count today|:count today', $tiles['files'], ['count' => $tiles['files']]) }}</small></a>
-    <a href="{{ route('portal.feed') }}" style="--c:#c2185b"><span class="ic">@icon('film')</span><b>{{ __('Feed') }}</b><small>{{ trans_choice(':count reel today|:count reels today', $tiles['feed'], ['count' => $tiles['feed']]) }}</small></a>
-    <a href="{{ route('portal.forum') }}" style="--c:#3f51b5"><span class="ic">@icon('chat')</span><b>{{ __('Discuss') }}</b><small>{{ trans_choice(':count active today|:count active today', $tiles['discuss'], ['count' => $tiles['discuss']]) }}</small></a>
     <a href="{{ route('portal.cadres') }}" style="--c:#6d4c41"><span class="ic">@icon('people')</span><b>{{ __('Most active cadres') }}</b><small>@if($tiles['top']){{ __('Top') }}: {{ \Illuminate\Support\Str::limit($tiles['top']->name, 18) }} · @endif{{ $tiles['cadres'] }} {{ __('Cadres') }}</small></a>
     <a href="{{ route('portal.suggestions') }}" style="--c:#e08e00"><span class="ic">@icon('bulb')</span><b>{{ __('Suggestions') }}</b><small>{{ __('Mine') }}: {{ $tiles['suggestions'] }}</small></a>
     <a href="{{ route('knowledge.index') }}" style="--c:#2e7d32"><span class="ic">@icon('shield')</span><b>{{ __('Facts & policy') }}</b><small>{{ trans_choice(':count article|:count articles', $tiles['facts'], ['count' => $tiles['facts']]) }}</small></a>
     <a href="{{ route('portal.profile') }}" style="--c:#455a64"><span class="ic">@icon('user')</span><b>{{ __('Profile') }}</b><small>{{ $cadre->level_label }} · {{ __('My replies') }}: {{ $tiles['replies'] }}</small></a>
+    @include('portal.partials.pwa-buttons', ['tile' => true])
 </div>
 @endsection

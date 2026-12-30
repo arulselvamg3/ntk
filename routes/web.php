@@ -22,6 +22,9 @@ Route::controller(SiteController::class)->group(function () {
     Route::get('/p/{page}', 'page')->name('page');
 });
 
+/* ---------- Installable apps (PWA) ---------- */
+Route::get('/app/{app}.webmanifest', [\App\Http\Controllers\PwaController::class, 'manifest'])->whereIn('app', ['portal', 'admin'])->name('pwa.manifest');
+
 /* ---------- Knowledge base (public articles; cadre-only articles need a portal sign-in) ---------- */
 Route::get('/knowledge', [KnowledgeController::class, 'index'])->name('knowledge.index');
 Route::get('/knowledge/{article}', [KnowledgeController::class, 'show'])->name('knowledge.show');
@@ -74,6 +77,9 @@ Route::prefix('portal')->name('portal.')->group(function () {
         Route::get('profile', [Portal\ProfileController::class, 'edit'])->name('profile');
         Route::put('profile', [Portal\ProfileController::class, 'update'])->name('profile.update');
         Route::put('profile/password', [Portal\ProfileController::class, 'password'])->name('profile.password');
+
+        Route::post('push/subscribe', [Portal\PushController::class, 'subscribe'])->middleware('throttle:20,1')->name('push.subscribe');
+        Route::post('push/unsubscribe', [Portal\PushController::class, 'unsubscribe'])->name('push.unsubscribe');
     });
 });
 
@@ -106,6 +112,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('settings', [Admin\SettingController::class, 'edit'])->name('settings');
         Route::get('mail', [Admin\MailController::class, 'index'])->name('mail.index');
         Route::put('mail', [Admin\MailController::class, 'update'])->name('mail.update');
+        Route::get('push', [Admin\PushController::class, 'index'])->name('push.index');
+        Route::put('push', [Admin\PushController::class, 'update'])->name('push.update');
+        Route::post('push/send', [Admin\PushController::class, 'send'])->middleware('throttle:10,1')->name('push.send');
+        Route::post('push/test', [Admin\PushController::class, 'test'])->middleware('throttle:6,1')->name('push.test');
+        Route::post('push/subscribe', [Admin\PushController::class, 'subscribe'])->middleware('throttle:20,1')->name('push.subscribe');
+        Route::post('push/unsubscribe', [Admin\PushController::class, 'unsubscribe'])->name('push.unsubscribe');
         Route::post('mail/test', [Admin\MailController::class, 'test'])->middleware('throttle:6,1')->name('mail.test');
         Route::put('settings', [Admin\SettingController::class, 'update'])->name('settings.update');
 

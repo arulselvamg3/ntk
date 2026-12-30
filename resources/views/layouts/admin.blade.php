@@ -7,6 +7,16 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Anek+Tamil:wght@500;600;700;800&family=Mukta+Malar:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="icon" href="{{ site_image('symbol', 'election-symbol.jpg') }}">
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
+    @php $pushOn = \App\Support\Push::on(); @endphp
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#14161a">
+    <link rel="manifest" href="{{ route('pwa.manifest', 'admin') }}" crossorigin="use-credentials">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="NTK Admin">
+    <link rel="apple-touch-icon" href="{{ asset('icons/admin-180.png') }}">
+    <meta name="ntk-pwa" data-sw="{{ asset('sw.js') }}?app=admin" data-scope="{{ url('admin') }}" data-push="{{ $pushOn && auth()->check() ? '1' : '0' }}"
+        data-key="{{ $pushOn ? \App\Support\WebPush::publicKey() : '' }}" data-sub="{{ route('admin.push.subscribe') }}" data-unsub="{{ route('admin.push.unsubscribe') }}">
     @stack('head')
 </head>
 <body>
@@ -53,6 +63,7 @@
         'settings' => ['Settings & access', 'gear', [
             ['admin.settings', 'gear', 'Site settings', 'settings.view', 'admin.settings', null],
             ['admin.mail.index', 'mail', 'Email (SMTP)', 'mail.view', 'admin.mail.*', null],
+            ['admin.push.index', 'bell', 'Push notifications', 'push.view', 'admin.push.*', null],
             ['admin.users.index', 'user', 'Users', 'users.view', 'admin.users.*', null],
             ['admin.roles.index', 'shield', 'Roles & permissions', 'roles.view', 'admin.roles.*', null],
         ]],
@@ -97,6 +108,8 @@
                 <span class="who"><b>{{ $me->name }}</b><small>{{ $me->role_label }}</small></span>
             </div>
             <div class="foot-links">
+                @if($pushOn)<button type="button" data-push-toggle hidden data-on="Notifications on" data-off="Turn on notifications" data-blocked="Notifications blocked" data-needinstall="Turn on notifications" data-ios="On iPhone: tap Share, then Add to Home Screen. Open NTK Admin from the Home Screen and turn notifications on there." title="Notifications on this device">@icon('bell')<span data-push-label>Turn on notifications</span></button>@endif
+                <button type="button" data-pwa-install hidden data-ios="On iPhone: tap Share, then Add to Home Screen." title="Install NTK Admin as an app">@icon('install')<span>Install app</span></button>
                 <a href="{{ route('admin.password') }}" class="{{ request()->routeIs('admin.password') ? 'active' : '' }}" title="My password">@icon('key')<span>Password</span></a>
                 <a href="{{ rtrim(route('home'), '/') }}/" target="_blank" rel="noopener" title="View website">@icon('external')<span>Website</span></a>
                 <form method="post" action="{{ route('admin.logout') }}">@csrf<button type="submit" title="Sign out">@icon('logout')<span>Sign out</span></button></form>
@@ -231,5 +244,6 @@ addEventListener('pageshow', () => document.querySelectorAll('form.saving').forE
 }));
 </script>
 @stack('scripts')
+<script src="{{ asset('js/pwa.js') }}?v={{ filemtime(public_path('js/pwa.js')) }}" defer></script>
 </body>
 </html>

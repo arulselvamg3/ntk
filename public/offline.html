@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>இணைப்பு இல்லை · No connection</title>
+<style>
+  html,body{margin:0;height:100%}
+  body{display:grid;place-items:center;font-family:"Mukta Malar","Montserrat",system-ui,sans-serif;background:#fff;color:#1d1b1b;text-align:center;padding:24px;box-sizing:border-box}
+  body.admin{background:#14161a;color:#eef0f3}
+  .card{max-width:360px}
+  svg{width:64px;height:64px;color:#c8102e}
+  body.admin svg{color:#f5b301}
+  h1{font-size:1.35rem;margin:14px 0 4px}
+  p{margin:4px 0;color:#6b6566;line-height:1.5}
+  body.admin p{color:#a9aeb7}
+  button{margin-top:18px;border:0;border-radius:999px;padding:12px 26px;font:inherit;font-weight:700;background:#c8102e;color:#fff;cursor:pointer}
+  body.admin button{background:#f5b301;color:#14161a}
+</style>
+</head>
+<body>
+<div class="card">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r="1"/><path d="M3 3l18 18"/></svg>
+  <h1>இணைய இணைப்பு இல்லை</h1>
+  <p>இணையம் கிடைத்ததும் மீண்டும் முயலுங்கள்.</p>
+  <p lang="en">You are offline. Try again when you are connected.</p>
+  <button type="button" onclick="location.reload()">மீண்டும் முயல் · Try again</button>
+</div>
+<script>if (new URLSearchParams(location.search).get('app') === 'admin') document.body.classList.add('admin');</script>
+</body>
+</html>

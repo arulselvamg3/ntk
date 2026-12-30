@@ -15,6 +15,19 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Anek+Tamil:wght@500;600;700;800&family=Mukta+Malar:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ filemtime(public_path('css/site.css')) }}">
     <script>document.documentElement.classList.add('js');</script>
+    @php($pwaHere = request()->is('portal*') || auth('cadre')->check())
+    @if($pwaHere)
+        <meta name="csrf-token" content="{{ csrf_token() }}">
+        @if(request()->is('portal*'))
+            <link rel="manifest" href="{{ route('pwa.manifest', 'portal') }}" crossorigin="use-credentials">
+            <meta name="apple-mobile-web-app-capable" content="yes">
+            <meta name="mobile-web-app-capable" content="yes">
+            <meta name="apple-mobile-web-app-title" content="IT Wing">
+            <link rel="apple-touch-icon" href="{{ asset('icons/portal-180.png') }}">
+        @endif
+        <meta name="ntk-pwa" data-sw="{{ asset('sw.js') }}?app=portal" data-scope="{{ url('portal') }}" data-push="{{ \App\Support\Push::on() && auth('cadre')->check() ? '1' : '0' }}"
+            data-key="{{ \App\Support\Push::on() ? \App\Support\WebPush::publicKey() : '' }}" data-sub="{{ route('portal.push.subscribe') }}" data-unsub="{{ route('portal.push.unsubscribe') }}">
+    @endif
 </head>
 <body class="@yield('body_class')">
 <a class="skip" href="#main">{{ __('Skip to content') }}</a>
@@ -38,6 +51,7 @@
                         @foreach([['portal.dashboard', 'grid', 'My dashboard', 'portal.dashboard'], ['portal.updates', 'mic', 'Party news', 'portal.updates'], ['portal.library.calendar', 'calendar', 'Videos & files', 'portal.library*'], ['portal.feed', 'film', 'Feed', 'portal.feed'], ['portal.forum', 'chat', 'Discuss', 'portal.forum*'], ['portal.cadres', 'people', 'Cadres', 'portal.cadres'], ['portal.suggestions', 'bulb', 'Suggestions', 'portal.suggestions*'], ['portal.profile', 'user', 'Profile', 'portal.profile*']] as [$r, $ic, $l, $m])
                             <a href="{{ route($r) }}" class="{{ request()->routeIs($m) ? 'on' : '' }}">@icon($ic) {{ __($l) }}</a>
                         @endforeach
+                        @include('portal.partials.pwa-buttons')
                         <a href="{{ route('portal.forum.create') }}" class="primary">@icon('plus') {{ __('New post') }}</a>
                         <form method="post" action="{{ route('portal.logout') }}">@csrf<button type="submit">@icon('logout') {{ __('Sign out') }}</button></form>
                     </div>
@@ -79,6 +93,7 @@
                         <a href="{{ route('portal.cadres') }}">@icon('people') {{ __('Cadres') }}</a>
                         <a href="{{ route('portal.suggestions') }}">@icon('bulb') {{ __('Suggestions') }}</a>
                         <a href="{{ route('portal.profile') }}">@icon('user') {{ __('Profile') }}</a>
+                        @include('portal.partials.pwa-buttons')
                         <form method="post" action="{{ route('portal.logout') }}">@csrf<button type="submit">@icon('logout') {{ __('Sign out') }}</button></form>
                     </div>
                 </details>
@@ -171,6 +186,7 @@
 </div>
 
 <script src="{{ asset('js/site.js') }}?v={{ filemtime(public_path('js/site.js')) }}"></script>
+@if($pwaHere)<script src="{{ asset('js/pwa.js') }}?v={{ filemtime(public_path('js/pwa.js')) }}" defer></script>@endif
 @stack('scripts')
 </body>
 </html>

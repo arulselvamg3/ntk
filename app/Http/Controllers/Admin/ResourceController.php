@@ -76,7 +76,7 @@ class ResourceController extends AdminController
     {
         $d = $this->data($request);
         $d['created_by'] = auth()->id();
-        Resource::create($d);
+        \App\Support\Push::newVideo(Resource::create($d));
 
         return redirect()->route('admin.resources.index')->with('success', 'Resource added.');
     }
@@ -88,7 +88,11 @@ class ResourceController extends AdminController
 
     public function update(Request $request, Resource $resource)
     {
+        $wasLive = $resource->is_published && $resource->clip_date?->isToday();
         $resource->update($this->data($request, $resource));
+        if (! $wasLive) {
+            \App\Support\Push::newVideo($resource); // published today, or moved to today
+        }
 
         return redirect()->route('admin.resources.index')->with('success', 'Resource updated.');
     }

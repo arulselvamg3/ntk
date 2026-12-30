@@ -130,6 +130,7 @@ class ForumController extends Controller
         ]);
         $reply = $thread->replies()->create(['cadre_id' => $me->id, 'body' => $d['body'], 'parent_id' => $d['parent_id'] ?? null]);
         $thread->touchActivity();
+        \App\Support\Push::reply($thread, $reply);
 
         return redirect()->to(route('portal.forum.thread', $thread).'#c'.$reply->id);
     }
@@ -143,6 +144,7 @@ class ForumController extends Controller
             ['cadre_id' => $this->me()->id, 'flaggable_type' => $model::class, 'flaggable_id' => $model->id, 'resolved_at' => null],
             ['reason' => $d['reason']]
         );
+        \App\Support\Push::staff('staff_flag', 'Reported by '.$this->me()->name, \Illuminate\Support\Str::limit($d['reason'], 160), route('admin.forum.index'));
 
         return back()->with('success', __('Thank you. A moderator will look at it.'));
     }

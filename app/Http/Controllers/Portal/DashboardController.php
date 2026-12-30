@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Portal;
 use App\Http\Controllers\Controller;
 use App\Models\Cadre;
 use App\Models\ForumReply;
-use App\Models\ForumThread;
 use App\Models\KbArticle;
 use App\Models\Resource;
 use App\Models\ResourceAction;
@@ -37,7 +36,6 @@ class DashboardController extends Controller
             ->orderByDesc('clip_date')->latest()->paginate(12)->withQueryString()->fragment('videos');
         $progress = ResourceAction::progressFor($cadre, $shown->pluck('id'));
 
-        $todayStart = now()->startOfDay();
         $top = Cadre::where('status', 'verified')->withPostCount()->first();
 
         return view('portal.dashboard', [
@@ -50,10 +48,6 @@ class DashboardController extends Controller
                 'reels' => $cadre->threads()->whereNotNull('link_url')->whereBetween('created_at', [$from, $to])->count(),
             ],
             'tiles' => [
-                'news' => ForumThread::official()->visible()->where('created_at', '>=', $todayStart)->count(),
-                'files' => Resource::for($cadre)->whereDate('clip_date', today())->count(),
-                'feed' => ForumThread::community()->visible()->whereNotNull('link_url')->where('created_at', '>=', $todayStart)->count(),
-                'discuss' => ForumThread::community()->visible()->where('last_activity_at', '>=', $todayStart)->count(),
                 'cadres' => Cadre::where('status', 'verified')->count(),
                 'top' => $top,
                 'suggestions' => $cadre->suggestions()->count(),

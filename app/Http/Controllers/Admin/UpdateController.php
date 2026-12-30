@@ -26,6 +26,9 @@ class UpdateController extends AdminController
     public function store(Request $request)
     {
         $thread = ForumThread::create($this->data($request) + ['user_id' => auth()->id(), 'last_activity_at' => now()]);
+        if (! $thread->is_hidden) {
+            \App\Support\Push::partyNews($thread->title, route('portal.forum.thread', $thread));
+        }
 
         return redirect()->route('admin.updates.index')->with('success', 'Update posted: '.$thread->title);
     }

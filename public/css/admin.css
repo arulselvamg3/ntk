@@ -305,3 +305,10 @@ td small, td .muted { overflow-wrap: anywhere; }
 .hs-btn { position: absolute; top: 50%; z-index: 2; display: grid; place-items: center; width: 32px; height: 32px; margin-top: -16px; border: 0; border-radius: 50%; background: #fff; color: inherit; box-shadow: 0 3px 10px rgba(0,0,0,.18), 0 0 0 1px var(--line); cursor: pointer; }
 .hs-btn.prev { left: -6px; } .hs-btn.next { right: -6px; }
 .hs-btn[hidden] { display: none; }
+
+/* Install app + notifications (left menu, bottom) */
+[data-push-toggle][hidden], [data-pwa-install][hidden] { display: none !important; }
+.foot-links [data-push-toggle], .foot-links [data-pwa-install] { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; gap: 10px; padding: 9px 12px; font-size: .8rem; }
+.foot-links [data-push-toggle]:hover, .foot-links [data-pwa-install]:hover { background: rgba(255,255,255,.1); }
+.foot-links [data-push-toggle].is-on { color: #8ee0a8; }
+.foot-links [data-push-toggle][data-state="blocked"] { color: #ffb4a8; }

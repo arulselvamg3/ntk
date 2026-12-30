@@ -6,6 +6,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Anek+Tamil:wght@500;600;700;800&family=Mukta+Malar:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="icon" href="{{ site_image('symbol', 'election-symbol.jpg') }}">
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
+    <meta name="theme-color" content="#14161a">
+    <link rel="manifest" href="{{ route('pwa.manifest', 'admin') }}" crossorigin="use-credentials">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="NTK Admin">
+    <link rel="apple-touch-icon" href="{{ asset('icons/admin-180.png') }}">
+    <meta name="ntk-pwa" data-sw="{{ asset('sw.js') }}?app=admin" data-scope="{{ url('admin') }}" data-push="0">
+    <script src="{{ asset('js/pwa.js') }}?v={{ filemtime(public_path('js/pwa.js')) }}" defer></script>
 </head>
 <body class="login">
 <form class="box" method="post" action="{{ route('admin.login') }}">
