@@ -1268,3 +1268,17 @@ html.scrolled .page-tabs, html.scrolled .actbar { top: calc(var(--header) - 6px)
 .auth-switch a .i { width: 16px; height: 16px; }
 @media (max-width: 480px) { .btn.signin { display: none; } }
 .auth.one { grid-template-columns: minmax(0, 520px); justify-content: center; }
+
+/* portal tabs: four plain tabs and one clear "New post" button on the right */
+.ptabs a.newpost { margin-left: auto; background: var(--red); color: #fff; }
+.ptabs a.newpost:hover, .ptabs a.newpost.on { background: var(--red-d, #b81c14); color: #fff; }
+.ptabs a.newpost .i { color: #fff; }
+.me-pop hr { margin: 6px 4px; border: 0; border-top: 1px solid var(--line); }
+.nav .me-links a.primary { grid-column: 1 / -1; }
+/* phones: all five fit in one row, icon above a short label, no sideways scrolling */
+@media (max-width: 640px) {
+    .ptabs .container { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 6px 0; overflow: visible; }
+    .ptabs a, .ptabs a.newpost { flex-direction: column; justify-content: center; gap: 3px; margin: 0; padding: 7px 2px; border-radius: 14px; font-size: .72rem; line-height: 1.2; text-align: center; white-space: normal; }
+    .ptabs a .i { width: 20px; height: 20px; }
+    .ptabs a span { overflow-wrap: normal; word-break: keep-all; }
+}

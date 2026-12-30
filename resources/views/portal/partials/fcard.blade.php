@@ -8,7 +8,7 @@
             @if($t->is_pinned)<span class="tag pin" title="{{ __('Pinned') }}">@icon('pinned')</span>@endif
             @if($t->is_locked)<span class="tag" title="{{ __('Closed') }}">@icon('lock')</span>@endif
             @if($t->is_hidden)<span class="tag" title="{{ __('Hidden') }}">@icon('eyeoff')</span>@endif
-            @if($t->board)<span class="bchip">@icon($t->board->icon) {{ $t->board->tr('name') }}</span>@endif
+            @if($t->board && !$t->isOfficial())<span class="bchip">@icon($t->board->icon) {{ $t->board->tr('name') }}</span>@endif
         </span>
     </header>
     <div class="fmain">

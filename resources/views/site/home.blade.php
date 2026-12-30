@@ -216,7 +216,7 @@
             </div>
             <div class="join-actions">
                 @if(auth('cadre')->check())
-                    <a class="btn btn-gold" href="{{ route('portal.dashboard') }}">@icon('grid') {{ __('My desk') }}</a>
+                    <a class="btn btn-gold" href="{{ route('portal.dashboard') }}">@icon('grid') {{ __('My portal') }}</a>
                 @else
                     <a class="btn btn-gold" href="{{ route('portal.register') }}">@icon('user') {{ __('Sign up') }}</a>
                     <a class="btn btn-glass" href="{{ route('portal.login') }}">@icon('key') {{ __('Login') }}</a>

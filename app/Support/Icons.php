@@ -58,6 +58,7 @@ class Icons
         'back' => '<path d="M19 12H5"/><path d="M10.5 6.5 5 12l5.5 5.5"/>',
         'check' => '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
         'close' => '<path d="M6 6l12 12M18 6 6 18"/>',
+        'plus' => '<path d="M12 5v14M5 12h14"/>',
         'menu' => '<path d="M4 7h16M4 12h16M4 17h10"/>',
         'textsize' => '<path d="M3.5 18 8 6l4.5 12M5.2 14h5.6"/><path d="M14 18l3-8 3 8M15 15.5h4"/>',
         'search' => '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',

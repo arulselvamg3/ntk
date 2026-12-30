@@ -35,8 +35,10 @@
                         <span><b>{{ $cadreMe->name }}</b>@include('portal.partials.level', ['c' => $cadreMe])<small>{{ __('IT Wing portal') }}@if($cadreMe->district) · {{ __($cadreMe->district) }}@endif</small></span>
                     </div>
                     <div class="me-links">
-                        <a href="{{ route('portal.dashboard') }}" class="{{ request()->routeIs('portal.dashboard') ? 'on' : '' }}">@icon('grid') {{ __('My desk') }}</a>
-                        <a href="{{ route('portal.profile') }}" class="{{ request()->routeIs('portal.profile*') ? 'on' : '' }}">@icon('user') {{ __('Profile') }}</a>
+                        @foreach([['portal.dashboard', 'grid', 'Today', 'portal.dashboard'], ['portal.updates', 'mic', 'Party news', 'portal.updates'], ['portal.forum', 'chat', 'Discuss', 'portal.forum*'], ['portal.library', 'folder', 'Videos & files', 'portal.library*'], ['portal.cadres', 'people', 'Cadres', 'portal.cadres'], ['portal.suggestions', 'bulb', 'Suggestions', 'portal.suggestions*'], ['portal.profile', 'user', 'Profile', 'portal.profile*']] as [$r, $ic, $l, $m])
+                            <a href="{{ route($r) }}" class="{{ request()->routeIs($m) ? 'on' : '' }}">@icon($ic) {{ __($l) }}</a>
+                        @endforeach
+                        <a href="{{ route('portal.forum.create') }}" class="primary">@icon('plus') {{ __('New post') }}</a>
                         <form method="post" action="{{ route('portal.logout') }}">@csrf<button type="submit">@icon('logout') {{ __('Sign out') }}</button></form>
                     </div>
                 </div>
@@ -68,9 +70,13 @@
                             <span class="avatar">{{ $cadreMe->initial }}</span>
                             <span><b>{{ $cadreMe->name }}</b>@include('portal.partials.level', ['c' => $cadreMe])<small>{{ __('IT Wing portal') }}@if($cadreMe->district) · {{ __($cadreMe->district) }}@endif</small></span>
                         </div>
-                        <a href="{{ route('portal.dashboard') }}">@icon('grid') {{ __('My desk') }}</a>
-                        <a href="{{ route('portal.updates') }}">@icon('mic') {{ __('Updates') }}</a>
-                        <a href="{{ route('portal.forum') }}">@icon('chat') {{ __('Forum') }}</a>
+                        <a href="{{ route('portal.dashboard') }}">@icon('grid') {{ __('Today') }}</a>
+                        <a href="{{ route('portal.updates') }}">@icon('mic') {{ __('Party news') }}</a>
+                        <a href="{{ route('portal.forum') }}">@icon('chat') {{ __('Discuss') }}</a>
+                        <a href="{{ route('portal.library') }}">@icon('folder') {{ __('Videos & files') }}</a>
+                        <hr>
+                        <a href="{{ route('portal.cadres') }}">@icon('people') {{ __('Cadres') }}</a>
+                        <a href="{{ route('portal.suggestions') }}">@icon('bulb') {{ __('Suggestions') }}</a>
                         <a href="{{ route('portal.profile') }}">@icon('user') {{ __('Profile') }}</a>
                         <form method="post" action="{{ route('portal.logout') }}">@csrf<button type="submit">@icon('logout') {{ __('Sign out') }}</button></form>
                     </div>
@@ -145,7 +151,7 @@
     <a href="{{ route('schemes.index') }}" class="{{ request()->routeIs('schemes.*', 'topic') ? 'on' : '' }}">@icon('scroll')<span>{{ __('Schemes') }}</span></a>
     <a href="{{ route('knowledge.index') }}" class="{{ request()->routeIs('knowledge.*') ? 'on' : '' }}">@icon('shield')<span>{{ __('Facts') }}</span></a>
     @if($cadreMe)
-        <a href="{{ route('portal.dashboard') }}" class="join-tab {{ request()->is('portal*') ? 'on' : '' }}">@icon('grid')<span>{{ __('My desk') }}</span></a>
+        <a href="{{ route('portal.dashboard') }}" class="join-tab {{ request()->is('portal*') ? 'on' : '' }}">@icon('grid')<span>{{ __('My portal') }}</span></a>
     @else
         <a href="{{ route('portal.login') }}" class="join-tab {{ request()->is('portal/login', 'portal/register') ? 'on' : '' }}">@icon('user')<span>{{ __('Sign in') }}</span></a>
     @endif

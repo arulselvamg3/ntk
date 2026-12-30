@@ -1,7 +1,7 @@
 @extends('layouts.portal')
-@section('title', __('My desk'))
+@section('title', __('Today'))
 @section('heading', __('Vanakkam, :name', ['name' => \Illuminate\Support\Str::before($cadre->name, ' ')]))
-@section('sub', __('Pick a verified resource, make your reel or short, and share the link with the team.'))
+@section('sub', __('Pick a video or file, make your post, share it here.'))
 
 @section('portal')
 <div class="pstats">
@@ -18,7 +18,7 @@
 </div>
 
 @if($updates->count())
-    <div class="head-row"><h2 class="h-sec">@icon('mic') {{ __('Official updates') }}</h2><a class="more" href="{{ route('portal.updates') }}">{{ __('See all') }} @icon('arrow')</a></div>
+    <div class="head-row"><h2 class="h-sec">@icon('mic') {{ __('Party news') }}</h2><a class="more" href="{{ route('portal.updates') }}">{{ __('See all') }} @icon('arrow')</a></div>
     <div class="feed compact">@foreach($updates as $t) @include('portal.partials.fcard') @endforeach</div>
 @endif
 

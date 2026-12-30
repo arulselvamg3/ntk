@@ -1,7 +1,7 @@
 @extends('layouts.portal')
-@section('title', $board ? $board->tr('name') : __('Forum'))
-@section('heading', $board ? $board->tr('name') : __('Discussion forum'))
-@section('sub', $board ? $board->tr('description') : __('Share the reels and shorts you published, ask for feedback and help each other. Be kind, stick to facts.'))
+@section('title', $board ? $board->tr('name') : __('Discuss'))
+@section('heading', $board ? $board->tr('name') : __('Discuss'))
+@section('sub', $board ? $board->tr('description') : __('Share what you posted, get feedback, help each other.'))
 
 @section('portal')
 <div class="fbar">
@@ -36,7 +36,7 @@
     <aside class="fside">
         @if($updates->count())
             <div class="panel">
-                <h3>@icon('mic') {{ __('Official updates') }}</h3>
+                <h3>@icon('mic') {{ __('Party news') }}</h3>
                 <div class="mini">@foreach($updates as $u)<a href="{{ route('portal.forum.thread', $u) }}"><span class="ic" style="--c:var(--red)">@icon('mic')</span><span>{{ $u->title }}<small class="muted" style="display:block">{{ $u->created_at->diffForHumans() }}</small></span></a>@endforeach</div>
                 <a class="more" href="{{ route('portal.updates') }}">{{ __('See all') }} @icon('arrow')</a>
             </div>

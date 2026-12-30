@@ -5,15 +5,13 @@
 @section('content')
 @php
     $me = auth('cadre')->user();
+    $officialPost = isset($thread) && $thread instanceof \App\Models\ForumThread && $thread->isOfficial(); // official posts belong under Party news
+    // four plain tabs, one job each; cadres, suggestions and profile live in the name menu at the top
     $tabs = [
-        ['portal.dashboard', 'grid', __('My desk'), 'portal.dashboard'],
-        ['portal.updates', 'mic', __('Updates'), 'portal.updates'],
-        ['portal.library', 'folder', __('Library'), 'portal.library*'],
-        ['knowledge.index', 'shield', __('Facts & policy'), 'knowledge.*'],
-        ['portal.forum', 'chat', __('Forum'), ['portal.forum', 'portal.forum.board', 'portal.forum.create', 'portal.forum.thread']],
-        ['portal.cadres', 'people', __('Cadres'), 'portal.cadres'],
-        ['portal.suggestions', 'bulb', __('Suggestions'), 'portal.suggestions*'],
-        ['portal.profile', 'user', __('Profile'), 'portal.profile*'],
+        ['portal.dashboard', 'grid', __('Today'), 'portal.dashboard'],
+        ['portal.updates', 'mic', __('Party news'), $officialPost ? 'portal.forum.thread' : 'portal.updates'],
+        ['portal.forum', 'chat', __('Discuss'), $officialPost ? ['portal.forum', 'portal.forum.board'] : ['portal.forum', 'portal.forum.board', 'portal.forum.thread']],
+        ['portal.library', 'folder', __('Videos & files'), 'portal.library*'],
     ];
 @endphp
 <section class="phead slim" style="--c:#0f8b8d">
@@ -27,6 +25,7 @@
         @foreach($tabs as [$route, $icon, $label, $match])
             <a href="{{ route($route) }}" class="{{ request()->routeIs(...(array) $match) ? 'on' : '' }}">@icon($icon)<span>{{ $label }}</span></a>
         @endforeach
+        <a href="{{ route('portal.forum.create') }}" class="newpost {{ request()->routeIs('portal.forum.create') ? 'on' : '' }}">@icon('plus')<span>{{ __('New post') }}</span></a>
     </div>
 </nav>
 <section class="section psec">

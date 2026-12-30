@@ -5,15 +5,14 @@
 @section('portal')
 @php($mod = $cadre->isModerator())
 @php($official = $thread->isOfficial())
-<a class="crumb dark" href="{{ $official ? route('portal.updates') : route('portal.forum.board', $thread->board) }}">@icon('back') {{ $official ? __('Official updates') : $thread->board->tr('name') }}</a>
+<a class="crumb dark" href="{{ $official ? route('portal.updates') : route('portal.forum.board', $thread->board) }}">@icon('back') {{ $official ? __('Party news') : $thread->board->tr('name') }}</a>
 
 @if($thread->is_hidden)<div class="alert bad">@icon('eyeoff') {{ __('This discussion is hidden by a moderator.') }}</div>@endif
 
 <div class="tlayout">
 <div>
 <article class="post main {{ $official ? 'official' : '' }}">
-    <header class="fmeta">@include('portal.partials.who', ['m' => $thread])
-        @if($thread->board)<span class="bchip">@icon($thread->board->icon) {{ $thread->board->tr('name') }}</span>@endif</header>
+    <header class="fmeta">@include('portal.partials.who', ['m' => $thread])</header>
     @if($thread->image_url)<img class="post-img" src="{{ $thread->image_url }}" alt="">@endif
     @if($thread->link_url)
         <a class="linkcard" href="{{ $thread->link_url }}" target="_blank" rel="noopener nofollow">

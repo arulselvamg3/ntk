@@ -1,7 +1,7 @@
 @extends('layouts.portal')
-@section('title', __('Official updates'))
-@section('heading', __('Official updates'))
-@section('sub', __('Daily updates from the NTK IT Wing. Read them, then discuss in the comments.'))
+@section('title', __('Party news'))
+@section('heading', __('Party news'))
+@section('sub', __('News from the NTK IT Wing. Read, then comment.'))
 
 @section('portal')
 @if($items->count())

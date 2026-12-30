@@ -1,7 +1,7 @@
 @extends('layouts.portal')
-@section('title', __('Library'))
-@section('heading', __('Resource library'))
-@section('sub', __('Every file here is checked by the IT Wing. Use it freely for the party’s work. Keep the facts the same; the style can be your own.'))
+@section('title', __('Videos & files'))
+@section('heading', __('Videos & files'))
+@section('sub', __('Checked by the IT Wing. Free to use. Keep the facts the same.'))
 
 @section('portal')
 <div class="libbar">
