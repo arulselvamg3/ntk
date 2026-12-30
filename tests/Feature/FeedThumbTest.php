@@ -97,14 +97,24 @@ class FeedThumbTest extends TestCase
         $this->get('/portal/library/yt')->assertSee('Download original')->assertDontSee('does not allow downloads');
     }
 
-    public function test_feed_tile_names_the_video_it_was_made_from(): void
+    public function test_feed_is_grouped_by_source_video(): void
     {
         $cadre = Cadre::create(['name' => 'Kayal', 'phone' => '9000000001', 'email' => 'k@test.local', 'district' => 'Madurai',
             'password' => 'password1', 'status' => 'verified', 'level' => 'member']);
-        Resource::create(['kind' => 'video', 'title' => 'CM water speech', 'slug' => 'cm', 'external_url' => 'https://youtu.be/abcdefghijk',
-            'clip_date' => today()->toDateString(), 'min_level' => 'member', 'is_published' => true]);
-        $this->actingAs($cadre, 'cadre')->post('/portal/library/cm/post', ['links' => [['url' => 'https://youtube.com/shorts/aqz-KE-bpKQ', 'caption' => 'My cut']]]);
+        foreach (['cm' => 'CM water speech', 'farm' => 'Farmers rally'] as $slug => $title) {
+            Resource::create(['kind' => 'video', 'title' => $title, 'slug' => $slug, 'external_url' => 'https://youtu.be/abcdefghijk',
+                'clip_date' => today()->toDateString(), 'min_level' => 'member', 'is_published' => true]);
+        }
+        $this->actingAs($cadre, 'cadre')->post('/portal/library/cm/post', ['links' => [['url' => 'https://youtube.com/shorts/aaaaaaaaaaa', 'caption' => 'Water cut one'], ['url' => 'https://youtube.com/shorts/bbbbbbbbbbb', 'caption' => 'Water cut two']]]);
+        $this->travel(1)->minutes();
+        $this->post('/portal/library/farm/post', ['links' => [['url' => 'https://youtube.com/shorts/ccccccccccc', 'caption' => 'Farm cut']]]);
+        $board = \App\Models\ForumBoard::where('is_official', false)->first();
+        ForumThread::create(['board_id' => $board->id, 'cadre_id' => $cadre->id, 'title' => 'My own poster', 'body' => 'x', 'link_url' => 'https://youtube.com/shorts/ddddddddddd', 'last_activity_at' => now()])->forceFill(['created_at' => now()->subDay()])->save();
 
-        $this->get('/portal/feed')->assertSee('class="rt-ref"', false)->assertSee('CM water speech')->assertSee('My cut');
+        $this->get('/portal/feed')->assertOk()
+            ->assertSeeInOrder(['Farmers rally', 'Farm cut', 'CM water speech', 'Water cut', 'Other posts', 'My own poster'])
+            ->assertSee('2 reels')->assertSee('1 reel');
+        $this->get('/portal/feed?video=cm')->assertSee('Water cut one')->assertDontSee('Farm cut')->assertDontSee('Other posts');
+        $this->get('/portal/feed?q=Farm')->assertSee('Farmers rally')->assertDontSee('CM water speech');
     }
 }

@@ -1559,3 +1559,25 @@ a.busy { opacity: .75; pointer-events: none; }
 .rt-ref b { overflow: hidden; font-size: .84rem; text-overflow: ellipsis; white-space: nowrap; }
 .rt-ref:hover b { color: var(--red); }
 .rtile:not(:has(.rt-ref)) .rt-media { border-radius: 16px; }
+
+/* Feed grouped by source video */
+.reels-grid { align-items: start; }
+.rt-media { border-radius: 16px; }
+.fgroup { margin: 0 0 26px; padding: 14px; border-radius: 22px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.fgroup .reels-grid { margin: 0; }
+.fg-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.fg-thumb { display: grid; place-items: center; flex-shrink: 0; width: 76px; height: 48px; border-radius: 10px; overflow: hidden; background: var(--night); color: #fff; }
+.fg-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.fg-thumb.plain { width: 48px; background: var(--mist); color: var(--ink-3); }
+.fg-thumb .i { width: 22px; height: 22px; }
+.fg-text { display: grid; flex: 1 1 200px; min-width: 0; line-height: 1.3; }
+.fg-text small { color: var(--ink-3); font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+.fg-text b { overflow: hidden; font-size: 1.02rem; text-overflow: ellipsis; white-space: nowrap; }
+.fg-text a:hover b { color: var(--red); }
+.fg-count { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--mist); font-size: .84rem; font-weight: 700; }
+.fg-count .i { width: 15px; height: 15px; }
+.fg-all { display: inline-flex; align-items: center; gap: 4px; color: var(--red); font-weight: 700; font-size: .9rem; }
+.fg-all .i { width: 16px; height: 16px; }
+@media (max-width: 640px) { .fgroup { padding: 10px; border-radius: 18px; } .fg-thumb { width: 60px; height: 40px; } .fg-count { order: 3; } }
+.fg-text b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; }
+@media (max-width: 640px) { .fg-text { flex: 1 1 0; } .fg-head { flex-wrap: wrap; } .fg-text b { font-size: .95rem; } }
